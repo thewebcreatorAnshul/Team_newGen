@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bgPrimary: #0b0f19;
+  --color-bgSecondary: #131a26;
+  --color-bgTertiary: #1b2535;
+  --color-textPrimary: #f3f4f6;
+  --color-textSecondary: #9ca3af;
+  --color-accentColor: #8b5cf6;
+  --color-successColor: #10b981;
+  --color-warningColor: #f59e0b;
+  --color-dangerColor: #ef4444;
+  --color-borderColor: #243048;
+  
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Fira Code', 'Courier New', Courier, monospace;
+}
+
+/* Global Common Styles */
+@layer base {
+  body {
+    @apply bg-bgPrimary text-textPrimary font-sans m-0 p-0 overflow-x-hidden;
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0f19;
+}
+::-webkit-scrollbar-thumb {
+  background: #243048;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8b5cf6;
+}
+
+/* Print Styles for Technical Reports */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  header, footer, button {
+    display: none !important;
+  }
+}
