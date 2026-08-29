@@ -1,12 +1,38 @@
 import React, { useState } from 'react';
-import Navbar from './components/Navbar';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+
+// Public pages
+import Home from './pages/public/Home';
+import About from './pages/public/About';
+import Features from './pages/public/Features';
+import Technology from './pages/public/Technology';
+import Documentation from './pages/public/Documentation';
+import Contact from './pages/public/Contact';
+import Login from './pages/public/Login';
+import Register from './pages/public/Register';
+
+// Dashboard layout and common components
+import DashboardLayout from './components/common/DashboardLayout';
+
+// Existing dashboard modules
 import DashboardOverview from './components/DashboardOverview';
 import TestbedConfigurator from './components/TestbedConfigurator';
 import TrafficInspector from './components/TrafficInspector';
 import AIEngine from './components/AIEngine';
 import SecurityAuditor from './components/SecurityAuditor';
 import ReportGenerator from './components/ReportGenerator';
-import Terminal from './components/Terminal';
+
+// New dashboard pages
+import Projects from './pages/dashboard/Projects';
+import Datasets from './pages/dashboard/Datasets';
+import Models from './pages/dashboard/Models';
+import Settings from './pages/dashboard/Settings';
+
+// Error pages
+import NotFound from './pages/error/NotFound';
+import Forbidden from './pages/error/Forbidden';
+import ServerError from './pages/error/ServerError';
+
 import './App.css';
 
 // Mock function to generate packet traces depending on the active VPN configurations
@@ -16,7 +42,6 @@ const generateMockPackets = (config) => {
   const destIp = isV6 ? '2001:db8:85a3::8a2e:370:7335' : '10.0.0.2';
   
   const initialPackets = [
-    // Phase 1 / Phase 2 Key Exchanges (IKEv2)
     {
       id: 1,
       time: 0.0000,
@@ -67,10 +92,7 @@ const generateMockPackets = (config) => {
     }
   ];
 
-  // Generate payload packets depending on configured traffic profiles (VoIP, WhatsApp, Web, Video, etc.)
-  const isEsp = true; // Use ESP encapsulated packet structure
-  const protoName = isEsp ? 'ESP' : 'AH';
-
+  const protoName = 'ESP';
   const trafficMap = {
     'WhatsApp': { size: 180, info: 'WhatsApp encrypted messaging frame' },
     'VoIP': { size: 240, info: 'RTP stream payload (VoIP call)' },
@@ -86,8 +108,6 @@ const generateMockPackets = (config) => {
     const spiVal = 'a78b5c92';
     const seqVal = i;
     const offset = 0.1500 + (i * 0.0125);
-    
-    // Add jitter
     const timeVal = offset + (Math.sin(i) * 0.003);
 
     initialPackets.push({
@@ -96,7 +116,7 @@ const generateMockPackets = (config) => {
       srcIp: (i % 2 === 0) ? destIp : srcIp,
       destIp: (i % 2 === 0) ? srcIp : destIp,
       protocol: protoName,
-      length: currentTraffic.size + 24, // include overhead
+      length: currentTraffic.size + 24,
       spi: spiVal,
       seq: seqVal,
       info: `ESP (SPI=0x${spiVal}, SEQ=${seqVal}) - ${currentTraffic.info}`,
@@ -108,7 +128,6 @@ const generateMockPackets = (config) => {
 };
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('overview');
   const [config, setConfig] = useState({
     mode: import.meta.env.VITE_DEFAULT_VPN_MODE || 'Tunnel',
     ipVersion: import.meta.env.VITE_DEFAULT_IP_VERSION || 'IPv4',
@@ -153,78 +172,124 @@ export default function App() {
     }));
   };
 
-  const activeTunnelsCount = packets.length > 0 ? 1 : 0;
-  const packetRate = packets.length > 0 ? 124 : 0;
-
   return (
-    <div className="flex flex-col min-h-screen bg-bgPrimary text-textPrimary">
-      <Navbar 
-        activeTab={activeTab} 
-        setActiveTab={setActiveTab} 
-        packetRate={packetRate} 
-        activeTunnelsCount={activeTunnelsCount} 
-      />
+    <HashRouter>
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/features" element={<Features />} />
+        <Route path="/technology" element={<Technology />} />
+        <Route path="/documentation" element={<Documentation />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
-      <main className="flex-1">
-        {activeTab === 'overview' && (
-          <DashboardOverview 
-            config={config} 
-            stats={stats} 
-            setActiveTab={setActiveTab} 
-            onAddPackets={handleTriggerSimulate} 
-          />
-        )}
-        
-        {activeTab === 'testbed' && (
-          <TestbedConfigurator 
-            config={config} 
-            setConfig={setConfig} 
-            onAddPackets={handleTriggerSimulate} 
-            setActiveTab={setActiveTab}
-          />
-        )}
+        {/* Dashboard Operations Layout */}
+        <Route path="/dashboard" element={<DashboardLayout stats={stats} />}>
+          <Route index element={<Navigate to="overview" replace />} />
+          <Route path="overview" element={
+            <DashboardOverview 
+              config={config} 
+              stats={stats} 
+              onAddPackets={handleTriggerSimulate} 
+            />
+          } />
+          
+          <Route path="projects" element={<Projects />} />
+          <Route path="projects/:projectId" element={<Projects />} />
+          
+          <Route path="testbeds" element={
+            <TestbedConfigurator 
+              config={config} 
+              setConfig={setConfig} 
+              onAddPackets={handleTriggerSimulate} 
+            />
+          } />
+          <Route path="testbeds/:id" element={
+            <TestbedConfigurator 
+              config={config} 
+              setConfig={setConfig} 
+              onAddPackets={handleTriggerSimulate} 
+            />
+          } />
+          
+          <Route path="captures" element={
+            <TrafficInspector 
+              packets={packets} 
+              onClearPackets={handleClearPackets} 
+            />
+          } />
+          <Route path="captures/:id" element={
+            <TrafficInspector 
+              packets={packets} 
+              onClearPackets={handleClearPackets} 
+            />
+          } />
+          
+          <Route path="traffic" element={
+            <TestbedConfigurator 
+              config={config} 
+              setConfig={setConfig} 
+              onAddPackets={handleTriggerSimulate} 
+            />
+          } />
+          <Route path="traffic/:id" element={
+            <TestbedConfigurator 
+              config={config} 
+              setConfig={setConfig} 
+              onAddPackets={handleTriggerSimulate} 
+            />
+          } />
+          
+          <Route path="ai-analysis" element={
+            <AIEngine 
+              config={config} 
+              stats={stats} 
+              onTriggerScan={handleTriggerScan} 
+            />
+          } />
+          <Route path="ai-analysis/:id" element={
+            <AIEngine 
+              config={config} 
+              stats={stats} 
+              onTriggerScan={handleTriggerScan} 
+            />
+          } />
+          
+          <Route path="security" element={<SecurityAuditor config={config} />} />
+          <Route path="security/:id" element={<SecurityAuditor config={config} />} />
+          <Route path="security/findings" element={<SecurityAuditor config={config} />} />
+          <Route path="security/compliance" element={<SecurityAuditor config={config} />} />
+          <Route path="security/cryptography" element={<SecurityAuditor config={config} />} />
+          <Route path="security/replay" element={<SecurityAuditor config={config} />} />
+          <Route path="security/metadata" element={<SecurityAuditor config={config} />} />
+          
+          <Route path="threat-matrix" element={<ReportGenerator config={config} />} />
+          
+          <Route path="reports" element={<ReportGenerator config={config} />} />
+          <Route path="reports/:id" element={<ReportGenerator config={config} />} />
+          <Route path="reports/generate" element={<ReportGenerator config={config} />} />
+          
+          <Route path="datasets" element={<Datasets />} />
+          <Route path="datasets/:id" element={<Datasets />} />
+          
+          <Route path="models" element={<Models />} />
+          <Route path="models/:id" element={<Models />} />
+          
+          <Route path="settings" element={<Settings />} />
+          <Route path="settings/profile" element={<Settings />} />
+          <Route path="settings/security" element={<Settings />} />
+          <Route path="settings/api" element={<Settings />} />
+          <Route path="settings/notifications" element={<Settings />} />
+        </Route>
 
-        {activeTab === 'inspector' && (
-          <TrafficInspector 
-            packets={packets} 
-            onClearPackets={handleClearPackets} 
-          />
-        )}
-
-        {activeTab === 'ai' && (
-          <AIEngine 
-            config={config} 
-            stats={stats} 
-            onTriggerScan={handleTriggerScan} 
-          />
-        )}
-
-        {activeTab === 'auditor' && (
-          <SecurityAuditor 
-            config={config} 
-          />
-        )}
-
-        {activeTab === 'reports' && (
-          <ReportGenerator 
-            config={config} 
-          />
-        )}
-
-        {activeTab === 'terminal' && (
-          <Terminal 
-            config={config} 
-            setConfig={setConfig} 
-            onAddPackets={handleTriggerSimulate} 
-            onTriggerScan={handleTriggerScan} 
-            setActiveTab={setActiveTab} 
-          />
-        )}
-      </main>
-
-      <footer className="bg-bgSecondary border-t border-borderColor p-4 md:px-8 text-center text-xs text-textSecondary">
-        <div>VPN-AI Security Testbed Environment &copy; 2026. For Authorized Laboratory Vulnerability Auditing.</div>
-      </footer>
-    </div>
+        {/* System Error fallbacks */}
+        <Route path="/404" element={<NotFound />} />
+        <Route path="/403" element={<Forbidden />} />
+        <Route path="/500" element={<ServerError />} />
+        <Route path="*" element={<Navigate to="/404" replace />} />
+      </Routes>
+    </HashRouter>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Search, Eye, Filter, Trash2 } from 'lucide-react';
+import EmptyState from './common/EmptyState';
 
 export default function TrafficInspector({ packets, onClearPackets }) {
   const [selectedPacket, setSelectedPacket] = useState(null);
@@ -116,8 +117,11 @@ export default function TrafficInspector({ packets, onClearPackets }) {
                 ))}
                 {filteredPackets.length === 0 && (
                   <tr>
-                    <td colSpan="7" className="text-center py-12 text-textSecondary">
-                      No captured packets in trace buffer. Please configure and run the VPN Testbed simulator.
+                    <td colSpan="7" className="p-8">
+                      <EmptyState 
+                        title="No Packets Captured" 
+                        message="The trace buffer is currently empty. Run the VPN Testbed simulator or type commands in the Retro CLI to inject frames."
+                      />
                     </td>
                   </tr>
                 )}
