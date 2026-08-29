@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Search, Bell, Shield, ChevronDown, User, ShieldAlert, Cpu, Server, Menu, ToggleLeft, ToggleRight } from 'lucide-react';
 import Breadcrumbs from './Breadcrumbs';
 
-export default function TopNav({ stats, onOpenCommandPalette, onToggleSidebar, isDemoMode, onToggleDemoMode }) {
+export default function TopNav({ stats, onOpenCommandPalette, onToggleSidebar, isDemoMode, onToggleDemoMode, userRole, setUserRole }) {
   const [showNotificationMenu, setShowNotificationMenu] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [environment, setEnvironment] = useState('Lab 1 (Default)');
@@ -58,6 +58,27 @@ export default function TopNav({ stats, onOpenCommandPalette, onToggleSidebar, i
             </>
           )}
         </button>
+
+        {/* Role Selector dropdown */}
+        <div className="flex items-center gap-1.5 py-1 px-2 border border-borderColor rounded-lg bg-bgTertiary text-[10px] font-bold text-textPrimary relative">
+          <select 
+            value={userRole}
+            onChange={(e) => {
+              setUserRole(e.target.value);
+              localStorage.setItem('cs_role', e.target.value);
+            }}
+            className="bg-transparent border-none outline-none text-textPrimary text-[10px] font-bold cursor-pointer pr-4 focus:ring-0 focus:ring-offset-0"
+          >
+            <option value="Guest">Guest</option>
+            <option value="Member">Member</option>
+            <option value="Analyst">Analyst</option>
+            <option value="Researcher">Researcher</option>
+            <option value="Security Auditor">Auditor</option>
+            <option value="Organization Admin">Org Admin</option>
+            <option value="System Admin">Sys Admin</option>
+            <option value="Super Admin">Super Admin</option>
+          </select>
+        </div>
 
         {/* Environment Selector dropdown */}
         <div className="flex items-center gap-1.5 py-1 px-2 border border-borderColor rounded-lg bg-bgTertiary text-[10px] font-bold text-textPrimary relative">

@@ -4,7 +4,7 @@ import Sidebar from './Sidebar';
 import TopNav from './TopNav';
 import { Search, ShieldAlert, Cpu, Network, FileText, X } from 'lucide-react';
 
-export default function DashboardLayout({ stats, isDemoMode, onToggleDemoMode }) {
+export default function DashboardLayout({ stats, isDemoMode, onToggleDemoMode, userRole, setUserRole }) {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [commandSearch, setCommandSearch] = useState('');
@@ -43,7 +43,7 @@ export default function DashboardLayout({ stats, isDemoMode, onToggleDemoMode })
   return (
     <div className="min-h-screen bg-bgPrimary text-textPrimary flex">
       {/* Responsive Collapsible Sidebar */}
-      <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+      <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} userRole={userRole} />
 
       {/* Backdrop overlay for mobile */}
       {isSidebarOpen && (
@@ -61,6 +61,8 @@ export default function DashboardLayout({ stats, isDemoMode, onToggleDemoMode })
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
           isDemoMode={isDemoMode}
           onToggleDemoMode={onToggleDemoMode}
+          userRole={userRole}
+          setUserRole={setUserRole}
         />
         
         {/* Scrollable page body */}
