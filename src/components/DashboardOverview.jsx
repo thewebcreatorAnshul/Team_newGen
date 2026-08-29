@@ -3,10 +3,32 @@ import {
   ShieldAlert, Activity, Lock, Cpu, Network, Radio, AlertTriangle, 
   Terminal, ShieldCheck, CheckCircle, Info, RefreshCw, BarChart2, Server 
 } from 'lucide-react';
+import Toast from './common/Toast';
+import LoadingState from './common/LoadingState';
 
 export default function DashboardOverview({ config, stats, onAddPackets }) {
   const [networkRate, setNetworkRate] = useState(124);
   const [activeCaps, setActiveCaps] = useState(1);
+  const [dateRange, setDateRange] = useState('Last 24 Hours');
+  const [isLoading, setIsLoading] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const [analyzedCount, setAnalyzedCount] = useState(235102);
+
+  const handleDateChange = (val) => {
+    setDateRange(val);
+    setIsLoading(true);
+    setTimeout(() => {
+      setIsLoading(false);
+      if (val === 'Last 24 Hours') {
+        setAnalyzedCount(235102);
+      } else if (val === 'Last 7 Days') {
+        setAnalyzedCount(1859230);
+      } else {
+        setAnalyzedCount(8490212);
+      }
+      setToastMessage(`Dashboard data range synced: ${val}`);
+    }, 600);
+  };
 
   // Simple interval to simulate real-time packet data fluctuation
   useEffect(() => {
@@ -54,13 +76,27 @@ export default function DashboardOverview({ config, stats, onAddPackets }) {
           <h1 className="text-2xl md:text-3xl font-extrabold text-textPrimary mb-1">Security Operations Center</h1>
           <p className="text-xs text-textSecondary">Active Node: operator-alpha | Session token verified | System auditing status online</p>
         </div>
-        <button 
-          onClick={onAddPackets}
-          className="flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-xs font-bold bg-accentColor text-white hover:bg-violet-600 transition-all cursor-pointer border-none shadow-[0_0_12px_rgba(99,102,241,0.2)]"
-        >
-          <RefreshCw size={12} />
-          <span>Inject Packet Stream</span>
-        </button>
+        
+        {/* Date Selector & Inject Button */}
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <select 
+            value={dateRange}
+            onChange={(e) => handleDateChange(e.target.value)}
+            className="py-1.5 px-3 bg-bgSecondary border border-borderColor rounded-lg text-textPrimary text-xs cursor-pointer outline-none"
+          >
+            <option value="Last 24 Hours">Last 24 Hours</option>
+            <option value="Last 7 Days">Last 7 Days</option>
+            <option value="Last 30 Days">Last 30 Days</option>
+          </select>
+
+          <button 
+            onClick={onAddPackets}
+            className="flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-xs font-bold bg-accentColor text-white hover:bg-violet-600 transition-all cursor-pointer border-none shadow-[0_0_12px_rgba(99,102,241,0.2)]"
+          >
+            <RefreshCw size={12} />
+            <span>Inject Packet Stream</span>
+          </button>
+        </div>
       </div>
 
       {/* 2. System Status Cards */}
@@ -68,7 +104,7 @@ export default function DashboardOverview({ config, stats, onAddPackets }) {
         {[
           { label: 'VPN Testbeds', val: '3 Active', desc: 'Modes: Tunnel/Transport', icon: Lock, color: 'text-accentColor' },
           { label: 'Active Captures', val: activeCaps, desc: 'Interface: ipsec0', icon: Radio, color: 'text-successColor' },
-          { label: 'Packets Analyzed', val: '235,102', desc: 'Buffer: Wireshark', icon: Network, color: 'text-sky-400' },
+          { label: 'Packets Analyzed', val: analyzedCount.toLocaleString(), desc: 'Buffer: Wireshark', icon: Network, color: 'text-sky-400' },
           { label: 'AI Classifications', val: '98.2%', desc: 'Deep Models: Deployed', icon: Cpu, color: 'text-indigo-400' },
           { label: 'Security Findings', val: '4 Warnings', desc: 'NIST Standards SP800', icon: ShieldAlert, color: 'text-warningColor' }
         ].map((c, idx) => (
@@ -78,8 +114,14 @@ export default function DashboardOverview({ config, stats, onAddPackets }) {
               <c.icon size={14} className={c.color} />
             </div>
             <div className="mt-2.5">
-              <span className="text-xl font-bold text-textPrimary leading-none block">{c.val}</span>
-              <span className="text-[9px] text-textSecondary/60 block mt-1">{c.desc}</span>
+              {isLoading ? (
+                <div className="h-6 w-20 bg-bgTertiary animate-pulse rounded"></div>
+              ) : (
+                <>
+                  <span className="text-xl font-bold text-textPrimary leading-none block">{c.val}</span>
+                  <span className="text-[9px] text-textSecondary/60 block mt-1">{c.desc}</span>
+                </>
+              )}
             </div>
           </div>
         ))}
@@ -345,6 +387,14 @@ export default function DashboardOverview({ config, stats, onAddPackets }) {
           </div>
         </div>
       </div>
+
+      {toastMessage && (
+        <Toast 
+          message={toastMessage} 
+          type="success" 
+          onClose={() => setToastMessage('')} 
+        />
+      )}
     </div>
   );
 }
