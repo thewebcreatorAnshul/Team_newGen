@@ -182,6 +182,7 @@ export default function App() {
         <Route path="/features" element={<Features />} />
         <Route path="/technology" element={<Technology />} />
         <Route path="/documentation" element={<Documentation />} />
+        <Route path="/documentation/:docId" element={<Documentation />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
