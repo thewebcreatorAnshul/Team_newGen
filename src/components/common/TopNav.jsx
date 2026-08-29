@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Search, Bell, Shield, ChevronDown, User, ShieldAlert, Cpu, Server, Menu } from 'lucide-react';
+import { Search, Bell, Shield, ChevronDown, User, ShieldAlert, Cpu, Server, Menu, ToggleLeft, ToggleRight } from 'lucide-react';
 import Breadcrumbs from './Breadcrumbs';
 
-export default function TopNav({ stats, onOpenCommandPalette, onToggleSidebar }) {
+export default function TopNav({ stats, onOpenCommandPalette, onToggleSidebar, isDemoMode, onToggleDemoMode }) {
   const [showNotificationMenu, setShowNotificationMenu] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [environment, setEnvironment] = useState('Lab 1 (Default)');
@@ -19,6 +19,7 @@ export default function TopNav({ stats, onOpenCommandPalette, onToggleSidebar })
       <div className="flex items-center gap-3">
         <button 
           onClick={onToggleSidebar}
+          aria-label="Toggle sidebar menu"
           className="p-2 md:hidden text-textSecondary hover:text-textPrimary bg-bgTertiary border border-borderColor rounded-lg transition-colors cursor-pointer"
         >
           <Menu size={16} />
@@ -30,6 +31,34 @@ export default function TopNav({ stats, onOpenCommandPalette, onToggleSidebar })
 
       {/* Tools, selectors, and profile triggers */}
       <div className="flex items-center gap-2.5 md:gap-4">
+        
+        {/* DEMO ENVIRONMENT Badge */}
+        {isDemoMode && (
+          <div className="animate-pulse flex items-center gap-1 bg-rose-500/10 border border-rose-500/30 text-rose-400 py-1 px-2.5 rounded-lg text-[9px] font-extrabold uppercase tracking-wider font-mono">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+            <span>DEMO ENVIRONMENT</span>
+          </div>
+        )}
+
+        {/* Demo Mode Toggle Switch */}
+        <button
+          onClick={onToggleDemoMode}
+          className="flex items-center gap-1.5 py-1 px-2.5 border border-borderColor rounded-lg bg-bgTertiary text-[10px] font-bold text-textPrimary hover:bg-bgSecondary transition-colors cursor-pointer"
+          title="Toggle sandbox demo dataset"
+        >
+          {isDemoMode ? (
+            <>
+              <ToggleRight size={16} className="text-successColor" />
+              <span>Demo Mode ON</span>
+            </>
+          ) : (
+            <>
+              <ToggleLeft size={16} className="text-textSecondary" />
+              <span>Demo Mode OFF</span>
+            </>
+          )}
+        </button>
+
         {/* Environment Selector dropdown */}
         <div className="flex items-center gap-1.5 py-1 px-2 border border-borderColor rounded-lg bg-bgTertiary text-[10px] font-bold text-textPrimary relative">
           <Server size={12} className="text-accentColor shrink-0" />

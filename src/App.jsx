@@ -145,6 +145,7 @@ export default function App() {
   });
 
   const [packets, setPackets] = useState(generateMockPackets(config));
+  const [isDemoMode, setIsDemoMode] = useState(true);
   const [stats, setStats] = useState({
     capturedPacketsCount: packets.length,
     aiModelStatus: import.meta.env.VITE_AI_MODEL_STATUS || 'Ready for inference',
@@ -199,24 +200,26 @@ export default function App() {
             <Route path="/register" element={<Register />} />
 
             {/* Dashboard Operations Layout */}
-            <Route path="/dashboard" element={<DashboardLayout stats={stats} />}>
+            <Route path="/dashboard" element={<DashboardLayout stats={stats} isDemoMode={isDemoMode} onToggleDemoMode={() => setIsDemoMode(!isDemoMode)} />}>
               <Route index element={<Navigate to="overview" replace />} />
               <Route path="overview" element={
                 <DashboardOverview 
                   config={config} 
                   stats={stats} 
                   onAddPackets={handleTriggerSimulate} 
+                  isDemoMode={isDemoMode}
                 />
               } />
               <Route path="command-center" element={<CommandCenter />} />
-              <Route path="projects" element={<Projects />} />
-              <Route path="projects/:projectId" element={<Projects />} />
+              <Route path="projects" element={<Projects isDemoMode={isDemoMode} />} />
+              <Route path="projects/:projectId" element={<Projects isDemoMode={isDemoMode} />} />
               
               <Route path="testbeds" element={
                 <TestbedConfigurator 
                   config={config} 
                   setConfig={setConfig} 
                   onAddPackets={handleTriggerSimulate} 
+                  isDemoMode={isDemoMode}
                 />
               } />
               <Route path="testbeds/:id" element={
@@ -224,19 +227,22 @@ export default function App() {
                   config={config} 
                   setConfig={setConfig} 
                   onAddPackets={handleTriggerSimulate} 
+                  isDemoMode={isDemoMode}
                 />
               } />
               
-              <Route path="captures" element={
+               <Route path="captures" element={
                 <TrafficInspector 
                   packets={packets} 
                   onClearPackets={handleClearPackets} 
+                  isDemoMode={isDemoMode}
                 />
               } />
               <Route path="captures/:id" element={
                 <TrafficInspector 
                   packets={packets} 
                   onClearPackets={handleClearPackets} 
+                  isDemoMode={isDemoMode}
                 />
               } />
               
@@ -245,6 +251,7 @@ export default function App() {
                   config={config} 
                   setConfig={setConfig} 
                   onAddPackets={handleTriggerSimulate} 
+                  isDemoMode={isDemoMode}
                 />
               } />
               <Route path="traffic/:id" element={
@@ -252,6 +259,7 @@ export default function App() {
                   config={config} 
                   setConfig={setConfig} 
                   onAddPackets={handleTriggerSimulate} 
+                  isDemoMode={isDemoMode}
                 />
               } />
               
@@ -260,6 +268,7 @@ export default function App() {
                   config={config} 
                   stats={stats} 
                   onTriggerScan={handleTriggerScan} 
+                  isDemoMode={isDemoMode}
                 />
               } />
               <Route path="ai-analysis/:id" element={
@@ -267,22 +276,23 @@ export default function App() {
                   config={config} 
                   stats={stats} 
                   onTriggerScan={handleTriggerScan} 
+                  isDemoMode={isDemoMode}
                 />
               } />
               
-              <Route path="security" element={<SecurityAuditor config={config} />} />
-              <Route path="security/:id" element={<SecurityAuditor config={config} />} />
-              <Route path="security/findings" element={<SecurityAuditor config={config} />} />
-              <Route path="security/compliance" element={<SecurityAuditor config={config} />} />
-              <Route path="security/cryptography" element={<SecurityAuditor config={config} />} />
-              <Route path="security/replay" element={<SecurityAuditor config={config} />} />
-              <Route path="security/metadata" element={<SecurityAuditor config={config} />} />
+              <Route path="security" element={<SecurityAuditor config={config} isDemoMode={isDemoMode} />} />
+              <Route path="security/:id" element={<SecurityAuditor config={config} isDemoMode={isDemoMode} />} />
+              <Route path="security/findings" element={<SecurityAuditor config={config} isDemoMode={isDemoMode} />} />
+              <Route path="security/compliance" element={<SecurityAuditor config={config} isDemoMode={isDemoMode} />} />
+              <Route path="security/cryptography" element={<SecurityAuditor config={config} isDemoMode={isDemoMode} />} />
+              <Route path="security/replay" element={<SecurityAuditor config={config} isDemoMode={isDemoMode} />} />
+              <Route path="security/metadata" element={<SecurityAuditor config={config} isDemoMode={isDemoMode} />} />
               
-              <Route path="threat-matrix" element={<ThreatMatrix />} />
+              <Route path="threat-matrix" element={<ThreatMatrix isDemoMode={isDemoMode} />} />
               
-              <Route path="reports" element={<ReportGenerator config={config} />} />
-              <Route path="reports/:id" element={<ReportGenerator config={config} />} />
-              <Route path="reports/generate" element={<ReportGenerator config={config} />} />
+              <Route path="reports" element={<ReportGenerator config={config} isDemoMode={isDemoMode} />} />
+              <Route path="reports/:id" element={<ReportGenerator config={config} isDemoMode={isDemoMode} />} />
+              <Route path="reports/generate" element={<ReportGenerator config={config} isDemoMode={isDemoMode} />} />
               
               <Route path="datasets" element={<Datasets />} />
               <Route path="datasets/:id" element={<Datasets />} />

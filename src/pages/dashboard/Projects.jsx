@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { 
   FolderKanban, Plus, FileText, Calendar, Shield, Trash2, 
@@ -6,51 +6,76 @@ import {
 } from 'lucide-react';
 import Dialog from '../../components/common/Dialog';
 
-export default function Projects() {
+export default function Projects({ isDemoMode }) {
   const { projectId } = useParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  
-  // Projects database lists
-  const [projects, setProjects] = useState([
-    {
-      id: 'proj-1',
-      name: 'Production Gateway Security Audit',
-      desc: 'Active verification audit for corporate primary IPSec gateway.',
-      owner: 'Operator Alpha',
-      environment: 'Staging Lab',
-      tags: ['Compliance', 'IKEv2', 'NIST'],
-      ipVersion: 'IPv4',
-      objective: 'NIST SP 800-77 Rev 1 baseline cryptographic audit checks.',
-      status: 'Active',
-      created: '2026-08-25',
-      securityScore: 87,
-      testbeds: 2,
-      captures: 3,
-      packets: '235,102',
-      findings: 4,
-      reports: 2,
-      aiConfidence: '97.8%'
-    },
-    {
-      id: 'proj-2',
-      name: 'Cloud IPsec Tunnel Benchmark',
-      desc: 'Validation and latency benchmark sweep for multi-cloud staging.',
-      owner: 'Auditor Beta',
-      environment: 'Development Lab',
-      tags: ['Benchmark', 'Dual-Stack', 'AES-GCM'],
-      ipVersion: 'Dual Stack',
-      objective: 'Verify key exchange speed differences across MODP vs ECDH groups.',
-      status: 'Completed',
-      created: '2026-08-29',
-      securityScore: 94,
-      testbeds: 1,
-      captures: 2,
-      packets: '120,400',
-      findings: 1,
-      reports: 1,
-      aiConfidence: '98.5%'
+  const [projects, setProjects] = useState([]);
+
+  useEffect(() => {
+    if (!isDemoMode) {
+      setProjects([]);
+    } else {
+      setProjects([
+        {
+          id: 'proj-1',
+          name: 'Production Gateway Security Audit',
+          desc: 'Active verification audit for corporate primary IPSec gateway.',
+          owner: 'Operator Alpha',
+          environment: 'Staging Lab',
+          tags: ['Compliance', 'IKEv2', 'NIST'],
+          ipVersion: 'IPv4',
+          objective: 'NIST SP 800-77 Rev 1 baseline cryptographic audit checks.',
+          status: 'Active',
+          created: '2026-08-25',
+          securityScore: 87,
+          testbeds: 3,
+          captures: 5,
+          packets: '32,450',
+          findings: 4,
+          reports: 2,
+          aiConfidence: '97.8%'
+        },
+        {
+          id: 'proj-2',
+          name: 'Cloud IPsec Tunnel Benchmark',
+          desc: 'Validation and latency benchmark sweep for multi-cloud staging.',
+          owner: 'Auditor Beta',
+          environment: 'Development Lab',
+          tags: ['Benchmark', 'Dual-Stack', 'AES-GCM'],
+          ipVersion: 'Dual Stack',
+          objective: 'Verify key exchange speed differences across MODP vs ECDH groups.',
+          status: 'Completed',
+          created: '2026-08-29',
+          securityScore: 94,
+          testbeds: 1,
+          captures: 3,
+          packets: '14,200',
+          findings: 1,
+          reports: 1,
+          aiConfidence: '98.5%'
+        },
+        {
+          id: 'proj-3',
+          name: 'Legacy Branch VPN Ingestion check',
+          desc: 'Determine timing obfuscation efficiency of legacy branches.',
+          owner: 'Operator Alpha',
+          environment: 'Laboratory 1',
+          tags: ['Legacy', 'Transport-Mode'],
+          ipVersion: 'IPv4',
+          objective: 'Analyze sequence vulnerabilities in Transport modes.',
+          status: 'Draft',
+          created: '2026-08-30',
+          securityScore: 68,
+          testbeds: 1,
+          captures: 2,
+          packets: '4,200',
+          findings: 2,
+          reports: 0,
+          aiConfidence: '94.2%'
+        }
+      ]);
     }
-  ]);
+  }, [isDemoMode]);
 
   const [form, setForm] = useState({
     name: '',
