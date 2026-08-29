@@ -98,12 +98,77 @@
 
 /* Print Styles for Technical Reports */
 @media print {
-  body {
+  /* Hide UI chrome */
+  aside, header, nav, button, .no-print, [role="navigation"] {
+    display: none !important;
+  }
+  
+  /* Reset left offset margins of dashboard content wrapper */
+  .md\:pl-64, [class*="pl-64"], [class*="md:pl-64"] {
+    padding-left: 0 !important;
+  }
+  
+  /* Reset margins and set full-width layouts */
+  body, main, .flex-1, .printable-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    position: static !important;
     background: white !important;
     color: black !important;
   }
-  header, footer, sidebar, button {
-    display: none !important;
+
+  /* Override dark-theme colors to clean light-theme printing */
+  * {
+    background: transparent !important;
+    color: black !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .bg-bgSecondary, .bg-bgTertiary, .bg-bgPrimary {
+    background: white !important;
+    border-color: #9ca3af !important;
+    color: black !important;
+  }
+
+  .text-textPrimary, .text-textSecondary {
+    color: black !important;
+  }
+
+  /* Tables formatting for print */
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+  }
+
+  th, td {
+    border: 1px solid #9ca3af !important;
+    padding: 6px 10px !important;
+    color: black !important;
+    font-size: 10pt !important;
+  }
+
+  th {
+    background: #f3f4f6 !important;
+    font-weight: bold !important;
+  }
+
+  /* Page break rules to prevent awkward slicing */
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  tr, .card-surface, .p-4, .p-6, .p-8 {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Borders override for prints */
+  .border, .border-b, .border-t, .border-borderColor {
+    border-color: #9ca3af !important;
   }
 }
 
