@@ -28,6 +28,7 @@ import Datasets from './pages/dashboard/Datasets';
 import Models from './pages/dashboard/Models';
 import Settings from './pages/dashboard/Settings';
 import ThreatMatrix from './pages/dashboard/ThreatMatrix';
+import CommandCenter from './pages/dashboard/CommandCenter';
 
 // Error pages
 import NotFound from './pages/error/NotFound';
@@ -197,7 +198,7 @@ export default function App() {
               onAddPackets={handleTriggerSimulate} 
             />
           } />
-          
+          <Route path="command-center" element={<CommandCenter />} />
           <Route path="projects" element={<Projects />} />
           <Route path="projects/:projectId" element={<Projects />} />
           

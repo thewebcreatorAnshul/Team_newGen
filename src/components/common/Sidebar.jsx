@@ -8,6 +8,7 @@ import {
 export default function Sidebar() {
   const items = [
     { path: '/dashboard/overview', label: 'Overview', icon: LayoutDashboard },
+    { path: '/dashboard/command-center', label: 'Command Center', icon: Terminal },
     { path: '/dashboard/projects', label: 'Projects', icon: FolderKanban },
     { path: '/dashboard/testbeds', label: 'VPN Testbeds', icon: Sliders },
     { path: '/dashboard/captures', label: 'Traffic Captures', icon: Network },
