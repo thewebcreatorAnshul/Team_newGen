@@ -23,6 +23,63 @@
   }
 }
 
+/* Standardized Design Tokens / Utilities */
+@utility btn-primary {
+  @apply py-2 px-4 bg-accentColor text-white text-xs font-bold rounded-lg hover:bg-violet-600 transition-all border-none cursor-pointer shadow-[0_0_12px_rgba(99,102,241,0.2)] inline-flex items-center justify-center gap-1.5;
+}
+
+@utility btn-secondary {
+  @apply py-2 px-4 border border-borderColor bg-bgTertiary text-textSecondary hover:text-textPrimary rounded-lg text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5;
+}
+
+@utility input-field {
+  @apply w-full py-2 px-3 bg-bgTertiary border border-borderColor rounded-lg text-textPrimary text-xs outline-none focus:border-accentColor transition-colors;
+}
+
+@utility select-field {
+  @apply py-1.5 px-3 bg-bgTertiary border border-borderColor rounded-lg text-textPrimary text-xs cursor-pointer outline-none focus:border-accentColor;
+}
+
+@utility card-surface {
+  @apply bg-bgSecondary border border-borderColor rounded-xl p-5 shadow-xl;
+}
+
+@utility card-surface-elevated {
+  @apply bg-bgSecondary border border-borderColor rounded-xl p-6 shadow-2xl relative overflow-hidden;
+}
+
+@utility table-wrapper {
+  @apply overflow-hidden rounded-xl border border-borderColor bg-bgSecondary shadow-xl;
+}
+
+@utility table-header-cell {
+  @apply py-3 px-4 bg-bgTertiary text-textSecondary font-semibold border-b border-borderColor text-left;
+}
+
+@utility table-body-cell {
+  @apply py-3 px-4 border-b border-borderColor text-textPrimary font-mono;
+}
+
+@utility badge-base {
+  @apply px-2 py-0.5 rounded text-[9px] font-bold border font-sans uppercase tracking-wider inline-block;
+}
+
+@utility badge-success {
+  @apply badge-base bg-successColor/10 border-successColor/20 text-successColor;
+}
+
+@utility badge-warning {
+  @apply badge-base bg-warningColor/10 border-warningColor/20 text-warningColor;
+}
+
+@utility badge-danger {
+  @apply badge-base bg-dangerColor/10 border-dangerColor/20 text-dangerColor;
+}
+
+@utility alert-banner-warning {
+  @apply bg-warningColor/10 border border-warningColor/25 text-warningColor rounded-xl p-4 flex gap-3 items-start relative overflow-hidden;
+}
+
 /* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
