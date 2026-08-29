@@ -27,6 +27,7 @@ import Projects from './pages/dashboard/Projects';
 import Datasets from './pages/dashboard/Datasets';
 import Models from './pages/dashboard/Models';
 import Settings from './pages/dashboard/Settings';
+import ThreatMatrix from './pages/dashboard/ThreatMatrix';
 
 // Error pages
 import NotFound from './pages/error/NotFound';
@@ -265,7 +266,7 @@ export default function App() {
           <Route path="security/replay" element={<SecurityAuditor config={config} />} />
           <Route path="security/metadata" element={<SecurityAuditor config={config} />} />
           
-          <Route path="threat-matrix" element={<ReportGenerator config={config} />} />
+          <Route path="threat-matrix" element={<ThreatMatrix />} />
           
           <Route path="reports" element={<ReportGenerator config={config} />} />
           <Route path="reports/:id" element={<ReportGenerator config={config} />} />
