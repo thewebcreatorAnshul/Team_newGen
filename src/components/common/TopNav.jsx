@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Search, Bell, Shield, ChevronDown, User, ShieldAlert, Cpu, Server } from 'lucide-react';
+import { Search, Bell, Shield, ChevronDown, User, ShieldAlert, Cpu, Server, Menu } from 'lucide-react';
 import Breadcrumbs from './Breadcrumbs';
 
-export default function TopNav({ stats, onOpenCommandPalette }) {
+export default function TopNav({ stats, onOpenCommandPalette, onToggleSidebar }) {
   const [showNotificationMenu, setShowNotificationMenu] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [environment, setEnvironment] = useState('Lab 1 (Default)');
@@ -14,14 +14,22 @@ export default function TopNav({ stats, onOpenCommandPalette }) {
   ];
 
   return (
-    <header className="h-16 bg-bgSecondary border-b border-borderColor px-6 flex justify-between items-center fixed top-0 left-64 right-0 z-20">
-      {/* Dynamic breadcrumbs */}
-      <div className="flex items-center gap-4">
-        <Breadcrumbs />
+    <header className="h-16 bg-bgSecondary border-b border-borderColor px-4 md:px-6 flex justify-between items-center fixed top-0 left-0 md:left-64 right-0 z-20">
+      {/* Menu Hamburger & Dynamic breadcrumbs */}
+      <div className="flex items-center gap-3">
+        <button 
+          onClick={onToggleSidebar}
+          className="p-2 md:hidden text-textSecondary hover:text-textPrimary bg-bgTertiary border border-borderColor rounded-lg transition-colors cursor-pointer"
+        >
+          <Menu size={16} />
+        </button>
+        <div className="hidden sm:block">
+          <Breadcrumbs />
+        </div>
       </div>
 
       {/* Tools, selectors, and profile triggers */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2.5 md:gap-4">
         {/* Environment Selector dropdown */}
         <div className="flex items-center gap-1.5 py-1 px-2 border border-borderColor rounded-lg bg-bgTertiary text-[10px] font-bold text-textPrimary relative">
           <Server size={12} className="text-accentColor shrink-0" />
@@ -42,8 +50,8 @@ export default function TopNav({ stats, onOpenCommandPalette }) {
           className="flex items-center gap-2 py-1.5 px-3 bg-bgTertiary border border-borderColor rounded-lg text-xs text-textSecondary hover:text-textPrimary transition-all cursor-pointer"
         >
           <Search size={14} />
-          <span>Quick Search...</span>
-          <kbd className="bg-bgSecondary py-0.5 px-1.5 border border-borderColor rounded text-[10px] font-mono">⌘K</kbd>
+          <span className="hidden lg:inline">Quick Search...</span>
+          <kbd className="hidden lg:inline-block bg-bgSecondary py-0.5 px-1.5 border border-borderColor rounded text-[10px] font-mono">⌘K</kbd>
         </button>
 
         {/* Alerts panel icon */}
@@ -83,7 +91,7 @@ export default function TopNav({ stats, onOpenCommandPalette }) {
             <div className="w-6 h-6 rounded-full bg-accentColor/25 flex items-center justify-center text-accentColor">
               <User size={13} />
             </div>
-            <span>SecOperator</span>
+            <span className="hidden md:inline">SecOperator</span>
             <ChevronDown size={12} className="text-textSecondary" />
           </button>
 

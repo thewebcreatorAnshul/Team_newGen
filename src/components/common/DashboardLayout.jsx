@@ -6,6 +6,7 @@ import { Search, ShieldAlert, Cpu, Network, FileText, X } from 'lucide-react';
 
 export default function DashboardLayout({ stats }) {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [commandSearch, setCommandSearch] = useState('');
   const navigate = useNavigate();
 
@@ -41,12 +42,24 @@ export default function DashboardLayout({ stats }) {
 
   return (
     <div className="min-h-screen bg-bgPrimary text-textPrimary flex">
-      {/* Fixed Sidebar */}
-      <Sidebar />
+      {/* Responsive Collapsible Sidebar */}
+      <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+
+      {/* Backdrop overlay for mobile */}
+      {isSidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 md:hidden animate-fade-in"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
 
       {/* Main Content Workspace */}
-      <div className="flex-1 pl-64 flex flex-col min-h-screen relative">
-        <TopNav stats={stats} onOpenCommandPalette={() => setIsCommandPaletteOpen(true)} />
+      <div className="flex-1 md:pl-64 flex flex-col min-h-screen relative w-full overflow-x-hidden">
+        <TopNav 
+          stats={stats} 
+          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)} 
+          onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+        />
         
         {/* Scrollable page body */}
         <main className="flex-1 mt-16 pb-16 overflow-y-auto">
