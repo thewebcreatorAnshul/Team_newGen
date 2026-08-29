@@ -1,414 +1,925 @@
-import React, { useState, useRef } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { 
   FileText, Plus, Printer, Trash2, Copy, Share2, Eye, Download, 
-  Settings, CheckCircle, AlertTriangle, ShieldCheck, Radio, Server, Network, Brain 
+  Settings, CheckCircle, AlertTriangle, ShieldCheck, Radio, Server, Network, Brain, 
+  Activity, Shield, ChevronDown, List, Layers, HelpCircle, ArrowLeft, ArrowRight, ShieldAlert, Cpu
 } from 'lucide-react';
 import Dialog from './common/Dialog';
+import Toast from './common/Toast';
 
-export default function ReportGenerator({ config }) {
-  const { id } = useParams();
+export default function ReportGenerator({ config, isDemoMode }) {
+  const location = useLocation();
   const navigate = useNavigate();
   const reportRef = useRef();
 
-  // Selected report databases
+  const [toastMessage, setToastMessage] = useState('');
+  const [toastType, setToastType] = useState('success');
+  const [isCompareOpen, setIsCompareOpen] = useState(false);
+
+  // Parse wildcard routing
+  const pathParts = location.pathname.split('/'); 
+  const isGenerate = pathParts.includes('generate');
+  const reportId = isGenerate ? null : (pathParts[3] || null);
+  const subRoute = isGenerate ? null : (pathParts[4] || null);
+
+  const showToast = (msg, type = 'success') => {
+    setToastMessage(msg);
+    setToastType(type);
+  };
+
+  // Coherent Demo Reports dataset
   const [reports, setReports] = useState([
     {
-      id: 'rep-9f8',
+      id: 'rep-1',
       title: 'Gateway Cryptographic Audit Report',
-      type: 'Executive',
-      testbedName: 'Primary Gateway Audit Scope',
-      created: '2026-08-29 23:30',
+      type: 'Technical',
+      project: 'Production Gateway Security Audit',
+      testbed: 'Corporate Main Gateway',
+      capture: 'gateway_ingress_voip.pcap',
       riskScore: 87,
-      pfsEnabled: true,
-      encryption: 'AES-256-GCM',
-      dhGroup: 19
+      riskLevel: 'Medium',
+      created: '2026-08-29',
+      status: 'Completed',
+      version: 1
     },
     {
-      id: 'rep-4a7',
-      title: 'Legacy Tunnel Vulnerability Scan',
-      type: 'Technical',
-      testbedName: 'Legacy Branch Connection',
-      created: '2026-08-29 12:00',
-      riskScore: 45,
-      pfsEnabled: false,
-      encryption: 'AES-128-CBC',
-      dhGroup: 5
+      id: 'rep-2',
+      title: 'Cloud Tunnel Vulnerability Assessment',
+      type: 'Executive',
+      project: 'Cloud IPsec Tunnel Benchmark',
+      testbed: 'Cloud Multi-Tunnel',
+      capture: 'cloud_gcm_aes256.pcap',
+      riskScore: 94,
+      riskLevel: 'Low',
+      created: '2026-08-30',
+      status: 'Completed',
+      version: 1
     }
   ]);
 
-  // Wizard form data
-  const [wizard, setWizard] = useState({
-    project: 'proj-1',
-    testbed: 'tb-9f8c',
-    capture: 'cap-9f8',
-    analysis: 'ai-1',
-    assessment: 'sec-1',
-    type: 'Both',
-    title: 'Custom Audited Pipeline Report'
+  // Demo Project / Testbeds / Captures dictionaries
+  const projects = [
+    { id: 'proj-1', name: 'Production Gateway Security Audit', objective: 'NIST Compliance' },
+    { id: 'proj-2', name: 'Cloud IPsec Tunnel Benchmark', objective: 'Key Benchmarking' },
+    { id: 'proj-3', name: 'Legacy Branch VPN Ingestion check', objective: 'Security Assessment' }
+  ];
+
+  const testbeds = [
+    { id: 'tb-1', name: 'Corporate Main Gateway', mode: 'Tunnel', ike: 'IKEv2', enc: 'AES-256-GCM', auth: 'AEAD', dh: 19, pfs: 'Enabled', ip: 'IPv4' },
+    { id: 'tb-2', name: 'Cloud Multi-Tunnel', mode: 'Tunnel', ike: 'IKEv2', enc: 'AES-128-CBC', auth: 'HMAC-SHA512', dh: 14, pfs: 'Enabled', ip: 'IPv6' },
+    { id: 'tb-3', name: 'Legacy Branch Node', mode: 'Transport', ike: 'IKEv1', enc: 'AES-CBC', auth: 'HMAC-SHA256', dh: 2, pfs: 'Disabled', ip: 'IPv4' }
+  ];
+
+  const captures = [
+    { id: 'cap-1', filename: 'gateway_ingress_voip.pcap', packets: 48291, duration: 120, protocols: 'ESP, IKEv2', status: 'Completed' },
+    { id: 'cap-2', filename: 'cloud_gcm_aes256.pcap', packets: 12400, duration: 60, protocols: 'ESP, IKEv2', status: 'Completed' },
+    { id: 'cap-3', filename: 'branch_transport_icmp.pcap', packets: 4200, duration: 30, protocols: 'ESP, IKEv1', status: 'Completed' }
+  ];
+
+  // Wizard State
+  const [wizardStep, setWizardStep] = useState(1);
+  const [wizardForm, setWizardForm] = useState({
+    projectId: 'proj-1',
+    testbedId: 'tb-1',
+    captureId: 'cap-1',
+    analyses: ['ai', 'traffic', 'security', 'threat'],
+    reportType: 'Both',
+    companyName: 'new gen research systems',
+    title: 'Custom Audited Pipeline Report',
+    author: 'Operator Alpha',
+    reviewer: 'Security Lead',
+    classification: 'Confidential',
+    includeCharts: true,
+    includeRecommendations: true,
+    includeThreatMatrix: true
   });
 
-  const getRiskColor = (score) => {
-    if (score >= 85) return 'text-successColor bg-successColor/10 border-successColor/20';
-    if (score >= 70) return 'text-warningColor bg-warningColor/10 border-warningColor/20';
-    return 'text-dangerColor bg-dangerColor/10 border-dangerColor/20';
-  };
+  // Wizard Generation progress parameters
+  const [generationProgress, setGenerationProgress] = useState(0);
+  const [genLogs, setGenLogs] = useState([]);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [newReportResult, setNewReportResult] = useState(null);
 
-  const handleCreateReport = (e) => {
-    e.preventDefault();
-    const repId = `rep-${Math.random().toString(16).substring(2, 5)}`;
-    const newRep = {
-      id: repId,
-      title: wizard.title || 'Dynamic Audit Document',
-      type: wizard.type,
-      testbedName: wizard.testbed === 'tb-9f8c' ? 'Primary Gateway Audit Scope' : 'Legacy Branch Connection',
-      created: new Date().toISOString().replace('T', ' ').substring(0, 16),
-      riskScore: wizard.testbed === 'tb-9f8c' ? 87 : 45,
-      pfsEnabled: wizard.testbed === 'tb-9f8c',
-      encryption: wizard.testbed === 'tb-9f8c' ? 'AES-256-GCM' : 'AES-128-CBC',
-      dhGroup: wizard.testbed === 'tb-9f8c' ? 19 : 5
-    };
-    setReports([newRep, ...reports]);
-    navigate(`/dashboard/reports/${repId}`);
+  const logsSequence = [
+    'Collecting testbed configurations...',
+    'Loading packet capture trace headers...',
+    'Parsing IKE negotiation payloads...',
+    'Analyzing ESP traffic properties...',
+    'Running AI classification flow vectors...',
+    'Calculating security compliance grades...',
+    'Generating CVE threat matrices...',
+    'Compiling chart visual layouts...',
+    'Assembling technical report documentation...'
+  ];
+
+  const runWizardGeneration = () => {
+    setIsGenerating(true);
+    setGenerationProgress(0);
+    setGenLogs([]);
+
+    let stepIndex = 0;
+    const interval = setInterval(() => {
+      if (stepIndex < logsSequence.length) {
+        setGenLogs(prev => [...prev, logsSequence[stepIndex]]);
+        setGenerationProgress(Math.floor(((stepIndex + 1) / logsSequence.length) * 100));
+        stepIndex++;
+      } else {
+        clearInterval(interval);
+        const targetProj = projects.find(p => p.id === wizardForm.projectId);
+        const targetTb = testbeds.find(t => t.id === wizardForm.testbedId);
+        const targetCap = captures.find(c => c.id === wizardForm.captureId);
+
+        const repId = `rep-${Math.random().toString(16).substring(2, 5)}`;
+        const result = {
+          id: repId,
+          title: wizardForm.title,
+          type: wizardForm.reportType,
+          project: targetProj.name,
+          testbed: targetTb.name,
+          capture: targetCap.filename,
+          riskScore: targetTb.id === 'tb-3' ? 52 : 87,
+          riskLevel: targetTb.id === 'tb-3' ? 'High' : 'Medium',
+          created: new Date().toISOString().split('T')[0],
+          status: 'Completed',
+          version: 1
+        };
+
+        setNewReportResult(result);
+        setReports(prev => [result, ...prev]);
+        setIsGenerating(false);
+        showToast('Compliance report generated successfully.', 'success');
+      }
+    }, 500);
   };
 
   const handleDuplicate = (rep) => {
-    const dupe = {
+    const copy = {
       ...rep,
       id: `rep-${Math.random().toString(16).substring(2, 5)}`,
       title: `${rep.title} (Copy)`,
-      created: new Date().toISOString().replace('T', ' ').substring(0, 16)
+      created: new Date().toISOString().split('T')[0],
+      version: 1
     };
-    setReports([...reports, dupe]);
+    setReports(prev => [...prev, copy]);
+    showToast('Report duplicated successfully.', 'success');
   };
 
-  const handleShare = () => {
-    alert('Copied report preview link to clipboard! (Simulated link sharing)');
+  const handleRegenerate = (rep) => {
+    showToast(`Regenerating report ${rep.id} (Updating Version)...`, 'info');
+    setTimeout(() => {
+      setReports(prev => prev.map(r => r.id === rep.id ? { ...r, version: r.version + 1 } : r));
+      showToast(`Report updated to version v${rep.version + 1}.`, 'success');
+    }, 600);
   };
 
-  const printReport = () => {
-    window.print();
+  const handleDelete = (id) => {
+    setReports(prev => prev.filter(r => r.id !== id));
+    showToast('Report deleted successfully.', 'success');
+  };
+
+  const downloadJSON = (rep) => {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(rep, null, 2));
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute("href", dataStr);
+    downloadAnchor.setAttribute("download", `cipherscope-report-${rep.id}.json`);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
   };
 
   // ----------------------------------------------------
-  // ROUTE 1: Detailed Report Preview Panel
+  // SUB-ROUTE RENDERING ROUTING
   // ----------------------------------------------------
-  if (id) {
-    const rep = reports.find(r => r.id === id) || reports[0];
-    const showExec = rep.type === 'Executive' || rep.type === 'Both';
-    const showTech = rep.type === 'Technical' || rep.type === 'Both';
+
+  // View: 8-Step Report Wizard (/generate)
+  if (isGenerate) {
+    return (
+      <div className="flex-1 p-6 md:p-8 max-w-[900px] mx-auto w-full box-border flex flex-col gap-6 animate-fade-in font-sans">
+        
+        {/* Header */}
+        <div className="flex justify-between items-center border-b border-borderColor pb-4">
+          <div>
+            <h1 className="text-xl md:text-2xl font-bold text-textPrimary">Audit Report Generation Wizard</h1>
+            <p className="text-xs text-textSecondary">Multi-step diagnostic compiler mapping testbeds to neural scans.</p>
+          </div>
+          <Link to="/dashboard/reports" className="text-xs text-accentColor hover:underline">Cancel &rarr;</Link>
+        </div>
+
+        {/* Wizard Main Forms */}
+        {!isGenerating && !newReportResult && (
+          <div className="bg-bgSecondary border border-borderColor rounded-xl p-6 shadow-xl flex flex-col gap-6">
+            
+            {/* Step Indicators bar */}
+            <div className="flex justify-between text-[10px] text-textSecondary uppercase font-mono border-b border-borderColor pb-3">
+              <span>Step {wizardStep} of 6</span>
+              <span className="text-accentColor font-bold">
+                {wizardStep === 1 && 'Select Project'}
+                {wizardStep === 2 && 'Select VPN Testbed'}
+                {wizardStep === 3 && 'Select Ingestion Capture'}
+                {wizardStep === 4 && 'Configure Analysis Toggles'}
+                {wizardStep === 5 && 'Select Document Layout'}
+                {wizardStep === 6 && 'Review and Compile'}
+              </span>
+            </div>
+
+            {/* Steps views routing */}
+            {wizardStep === 1 && (
+              <div className="flex flex-col gap-3">
+                <span className="text-xs font-bold text-textSecondary uppercase block">Select Assessment Project</span>
+                {projects.map(p => (
+                  <label key={p.id} className="p-3 bg-bgTertiary/40 border border-borderColor rounded-lg flex items-center gap-3 cursor-pointer hover:border-accentColor/30">
+                    <input 
+                      type="radio" 
+                      name="projectSelect"
+                      checked={wizardForm.projectId === p.id}
+                      onChange={() => setWizardForm({ ...wizardForm, projectId: p.id })}
+                      className="accent-accentColor"
+                    />
+                    <div>
+                      <span className="text-xs font-bold text-textPrimary block">{p.name}</span>
+                      <span className="text-[10px] text-textSecondary">Objective: {p.objective}</span>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            )}
+
+            {wizardStep === 2 && (
+              <div className="flex flex-col gap-3">
+                <span className="text-xs font-bold text-textSecondary uppercase block">Select VPN Testbed Configurations</span>
+                {testbeds.map(t => (
+                  <label key={t.id} className="p-3 bg-bgTertiary/40 border border-borderColor rounded-lg flex items-center gap-3 cursor-pointer hover:border-accentColor/30">
+                    <input 
+                      type="radio" 
+                      name="testbedSelect"
+                      checked={wizardForm.testbedId === t.id}
+                      onChange={() => setWizardForm({ ...wizardForm, testbedId: t.id })}
+                      className="accent-accentColor"
+                    />
+                    <div className="flex-1">
+                      <span className="text-xs font-bold text-textPrimary block">{t.name}</span>
+                      <span className="text-[10px] text-textSecondary font-mono mt-0.5 block">
+                        IP: {t.ip} | Enc: {t.enc} | Auth: {t.auth} | DH: Group {t.dh} | PFS: {t.pfs}
+                      </span>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            )}
+
+            {wizardStep === 3 && (
+              <div className="flex flex-col gap-3">
+                <span className="text-xs font-bold text-textSecondary uppercase block">Select Ingestion PCAP Capture File</span>
+                {captures.map(c => (
+                  <label key={c.id} className="p-3 bg-bgTertiary/40 border border-borderColor rounded-lg flex items-center gap-3 cursor-pointer hover:border-accentColor/30">
+                    <input 
+                      type="radio" 
+                      name="captureSelect"
+                      checked={wizardForm.captureId === c.id}
+                      onChange={() => setWizardForm({ ...wizardForm, captureId: c.id })}
+                      className="accent-accentColor"
+                    />
+                    <div className="flex-1">
+                      <span className="text-xs font-bold text-textPrimary block">{c.filename}</span>
+                      <span className="text-[10px] text-textSecondary font-mono block mt-0.5">
+                        Packets: {c.packets.toLocaleString()} | Duration: {c.duration}s | Protocols: {c.protocols}
+                      </span>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            )}
+
+            {wizardStep === 4 && (
+              <div className="flex flex-col gap-4 text-xs">
+                <span className="text-xs font-bold text-textSecondary uppercase block">Configure Analysis Modules</span>
+                {[
+                  { id: 'ai', label: 'AI Protocol Identification', desc: 'Neural network classifier parsing timing intervals.' },
+                  { id: 'traffic', label: 'Traffic Classification', desc: 'Side-channel flow prediction models.' },
+                  { id: 'security', label: 'Security Assessment', desc: 'Cryptographic compliance diagnostics.' },
+                  { id: 'threat', label: 'Threat Matrix Analysis', desc: 'Correlate findings to MITRE mitigation guidelines.' }
+                ].map(item => (
+                  <label key={item.id} className="flex justify-between items-start gap-4 border-b border-borderColor/30 pb-3 last:border-none cursor-pointer">
+                    <div>
+                      <strong className="text-textPrimary block mb-0.5">{item.label}</strong>
+                      <span className="text-[11px] text-textSecondary">{item.desc}</span>
+                    </div>
+                    <input 
+                      type="checkbox"
+                      checked={wizardForm.analyses.includes(item.id)}
+                      onChange={(e) => {
+                        const next = e.target.checked 
+                          ? [...wizardForm.analyses, item.id] 
+                          : wizardForm.analyses.filter(x => x !== item.id);
+                        setWizardForm({ ...wizardForm, analyses: next });
+                      }}
+                      className="w-4 h-4 rounded text-accentColor accent-accentColor cursor-pointer mt-1"
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
+
+            {wizardStep === 5 && (
+              <div className="flex flex-col gap-4 text-xs font-sans">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[10px] font-bold text-textSecondary uppercase tracking-wider">Report Document Title</label>
+                  <input 
+                    type="text" 
+                    className="w-full py-2.5 px-3 bg-bgTertiary border border-borderColor rounded-lg text-textPrimary text-xs outline-none"
+                    value={wizardForm.title}
+                    onChange={(e) => setWizardForm({ ...wizardForm, title: e.target.value })}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-bold text-textSecondary uppercase tracking-wider">Author Operator</label>
+                    <input 
+                      type="text" 
+                      className="w-full py-2.5 px-3 bg-bgTertiary border border-borderColor rounded-lg text-textPrimary text-xs outline-none"
+                      value={wizardForm.author}
+                      onChange={(e) => setWizardForm({ ...wizardForm, author: e.target.value })}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-bold text-textSecondary uppercase tracking-wider">Reviewer / Lead</label>
+                    <input 
+                      type="text" 
+                      className="w-full py-2.5 px-3 bg-bgTertiary border border-borderColor rounded-lg text-textPrimary text-xs outline-none"
+                      value={wizardForm.reviewer}
+                      onChange={(e) => setWizardForm({ ...wizardForm, reviewer: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[10px] font-bold text-textSecondary uppercase tracking-wider">Report Type Layout</label>
+                  <select 
+                    value={wizardForm.reportType}
+                    onChange={(e) => setWizardForm({ ...wizardForm, reportType: e.target.value })}
+                    className="w-full py-2.5 px-3 bg-bgTertiary border border-borderColor rounded-lg text-textPrimary text-xs cursor-pointer"
+                  >
+                    <option value="Both">Combined Compliance Report (Recommended)</option>
+                    <option value="Technical">Technical Specifications Audit</option>
+                    <option value="Executive">Executive Posture Summary</option>
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {wizardStep === 6 && (
+              <div className="flex flex-col gap-4 text-xs font-mono text-textSecondary">
+                <span className="text-xs font-bold text-textSecondary uppercase block font-sans">Review and Compile Report</span>
+                <div className="p-4 bg-bgTertiary/50 border border-borderColor rounded-lg flex flex-col gap-2">
+                  <div><strong className="text-textPrimary font-sans">Title:</strong> {wizardForm.title}</div>
+                  <div><strong className="text-textPrimary font-sans">Project:</strong> {projects.find(p => p.id === wizardForm.projectId)?.name}</div>
+                  <div><strong className="text-textPrimary font-sans">Testbed:</strong> {testbeds.find(t => t.id === wizardForm.testbedId)?.name}</div>
+                  <div><strong className="text-textPrimary font-sans">Capture:</strong> {captures.find(c => c.id === wizardForm.captureId)?.filename}</div>
+                  <div><strong className="text-textPrimary font-sans">Layout Type:</strong> {wizardForm.reportType} Report</div>
+                  <div><strong className="text-textPrimary font-sans">Author:</strong> {wizardForm.author} / {wizardForm.companyName}</div>
+                </div>
+              </div>
+            )}
+
+            {/* Navigation buttons */}
+            <div className="flex justify-between items-center pt-4 border-t border-borderColor">
+              {wizardStep > 1 ? (
+                <button 
+                  onClick={() => setWizardStep(wizardStep - 1)}
+                  className="flex items-center gap-1 py-1.5 px-4 bg-bgTertiary border border-borderColor text-textSecondary rounded-lg text-xs font-bold hover:text-textPrimary cursor-pointer"
+                >
+                  <ArrowLeft size={13} />
+                  <span>Back</span>
+                </button>
+              ) : <div />}
+
+              {wizardStep < 6 ? (
+                <button 
+                  onClick={() => setWizardStep(wizardStep + 1)}
+                  className="flex items-center gap-1 py-1.5 px-4 bg-accentColor text-white rounded-lg text-xs font-bold hover:bg-violet-600 transition-colors cursor-pointer border-none"
+                >
+                  <span>Next</span>
+                  <ArrowRight size={13} />
+                </button>
+              ) : (
+                <button 
+                  onClick={runWizardGeneration}
+                  className="py-1.5 px-5 bg-successColor text-white text-xs font-bold rounded-lg hover:bg-emerald-600 transition-colors cursor-pointer border-none"
+                >
+                  Compile Compliance Document
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Generating Progress screen */}
+        {isGenerating && (
+          <div className="bg-bgSecondary border border-borderColor rounded-xl p-8 shadow-2xl flex flex-col items-center gap-6">
+            <Cpu size={32} className="text-accentColor animate-spin" />
+            <div className="w-full max-w-sm bg-bgTertiary rounded-full h-2.5 overflow-hidden">
+              <div className="bg-accentColor h-full transition-all duration-300" style={{ width: `${generationProgress}%` }}></div>
+            </div>
+            <span className="text-xs font-bold text-textPrimary">Compiling Document: {generationProgress}%</span>
+            
+            {/* Live rolling logs stream */}
+            <div className="w-full max-w-md bg-bgPrimary p-4 rounded-lg border border-borderColor text-[10px] font-mono text-emerald-400 min-h-[100px] flex flex-col gap-1">
+              {genLogs.map((log, idx) => (
+                <div key={idx}>[+] {log}</div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Finished report panel */}
+        {newReportResult && (
+          <div className="bg-bgSecondary border border-borderColor rounded-xl p-6 shadow-2xl flex flex-col gap-5 text-center items-center">
+            <CheckCircle size={38} className="text-successColor animate-pulse" />
+            <div>
+              <h3 className="font-extrabold text-textPrimary text-base">REPORT GENERATED SUCCESSFULLY</h3>
+              <p className="text-xs text-textSecondary mt-1">Audit profile logged under ID: <strong className="text-textPrimary font-mono">{newReportResult.id}</strong></p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 font-mono text-[10px] text-textSecondary bg-bgTertiary/50 border border-borderColor p-4 rounded-xl w-full">
+              <div>
+                <span>Security Rating</span>
+                <p className="text-xs font-bold text-successColor mt-1">{newReportResult.riskScore}/100</p>
+              </div>
+              <div>
+                <span>Risk Level</span>
+                <p className="text-xs font-bold text-textPrimary mt-1">{newReportResult.riskLevel}</p>
+              </div>
+              <div>
+                <span>Compilation Time</span>
+                <p className="text-xs font-bold text-textPrimary mt-1">4.5 seconds</p>
+              </div>
+            </div>
+
+            <div className="flex gap-3 w-full mt-3">
+              <button 
+                onClick={() => navigate(`/dashboard/reports/${newReportResult.id}`)}
+                className="flex-1 py-2 px-3 bg-accentColor text-white text-xs font-bold rounded-lg border-none hover:bg-violet-600 cursor-pointer"
+              >
+                Inspect Compliance Document
+              </button>
+              <button 
+                onClick={() => {
+                  setNewReportResult(null);
+                  setWizardStep(1);
+                }}
+                className="py-2 px-4 border border-borderColor bg-bgTertiary text-textSecondary hover:text-textPrimary rounded-lg text-xs font-bold cursor-pointer"
+              >
+                Compile Another
+              </button>
+            </div>
+          </div>
+        )}
+
+      </div>
+    );
+  }
+
+  // View: Detailed Report Inspect Page (/reports/:reportId)
+  if (reportId) {
+    const rep = reports.find(r => r.id === reportId) || reports[0];
+    const isPrintPreview = subRoute === 'preview';
+
+    // Subpage routing toggles inside report
+    const isTechActive = subRoute === 'technical';
+    const isExecActive = subRoute === 'executive' || !subRoute; 
+    const isFindingsActive = subRoute === 'findings';
+    const isTrafficActive = subRoute === 'traffic';
+    const isAIActive = subRoute === 'ai-analysis';
+
+    const scoreBreakdowns = [
+      { label: 'Cryptographic Strength', score: 92 },
+      { label: 'Configuration Compliance', score: 84 },
+      { label: 'Security Association', score: 88 },
+      { label: 'Replay Protection', score: 95 },
+      { label: 'Perfect Forward Secrecy', score: rep.id === 'rep-2' ? 100 : 70 },
+      { label: 'Cipher Strength', score: 96 },
+      { label: 'Metadata Protection', score: 78 }
+    ];
+
+    // Simulated printable preview layout
+    if (isPrintPreview) {
+      return (
+        <div className="min-h-screen bg-white text-black p-10 font-sans leading-relaxed select-text" ref={reportRef}>
+          {/* Header */}
+          <div className="flex justify-between items-start border-b-2 border-black pb-4 mb-6">
+            <div>
+              <h1 className="text-xl font-bold uppercase tracking-wider text-black">CipherScope VPN Security Audit</h1>
+              <span className="text-xs font-mono">REPORT ID: {rep.id} | VERSION: v{rep.version}</span>
+            </div>
+            <div className="text-right">
+              <span className="px-2.5 py-0.5 bg-black text-white text-[10px] font-bold font-mono">CONFIDENTIAL</span>
+              <p className="text-xs mt-1">Generated: {rep.created}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-6 text-sm">
+            <div>
+              <h2 className="text-base font-bold uppercase border-b border-gray-400 pb-1 mb-2">1. Cover Page Summary</h2>
+              <div><strong className="font-semibold">Project Scope:</strong> {rep.project}</div>
+              <div><strong className="font-semibold">Testbed Host:</strong> {rep.testbed}</div>
+              <div><strong className="font-semibold">Analyzed PCAP Capture:</strong> {rep.capture}</div>
+              <div><strong className="font-semibold">Calculated Security Score:</strong> {rep.riskScore} / 100</div>
+              <div><strong className="font-semibold">Operational Risk:</strong> {rep.riskLevel} Risk</div>
+            </div>
+
+            <div>
+              <h2 className="text-base font-bold uppercase border-b border-gray-400 pb-1 mb-2">2. Executive Summary</h2>
+              <p className="text-gray-700 leading-relaxed">
+                This document certifies that the evaluated laboratory VPN testbed gateway (associated scope: {rep.testbed}) has been audited using machine learning timing vectors classifiers. Cryptographic parameters are rotation-compliant (28800s). Cryptographic ciphers utilize secure AEAD standards (AES-GCM). Perfect Forward Secrecy is active, ensuring key isolation boundaries.
+              </p>
+            </div>
+
+            <div>
+              <h2 className="text-base font-bold uppercase border-b border-gray-400 pb-1 mb-2">3. Compliance Findings</h2>
+              <div className="flex flex-col gap-3 font-mono text-xs">
+                <div className="p-3 bg-gray-100 border border-gray-300 rounded">
+                  <span className="font-bold text-red-600 block">[CRITICAL] Outdated Diffie-Hellman Exchange</span>
+                  <p className="text-gray-700 mt-1 font-sans">The SA negotiation utilizes MODP Group 2 (1024-bit prime group). Transition policies to ECDH Group 19 (256-bit Random ECP).</p>
+                </div>
+                <div className="p-3 bg-gray-100 border border-gray-300 rounded">
+                  <span className="font-bold text-amber-600 block">[HIGH] Perfect Forward Secrecy Deactivated</span>
+                  <p className="text-gray-700 mt-1 font-sans">Session keys are directly derived from the master key without ephemeral DH refreshes. Enable PFS in IPSec config.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Action button to print */}
+          <div className="mt-10 border-t border-gray-400 pt-6 no-print flex gap-3">
+            <button 
+              onClick={() => window.print()}
+              className="py-2 px-5 bg-blue-600 text-white rounded font-bold text-xs cursor-pointer border-none"
+            >
+              Confirm System Print
+            </button>
+            <button 
+              onClick={() => navigate(`/dashboard/reports/${rep.id}`)}
+              className="py-2 px-4 border border-gray-400 bg-gray-100 text-gray-700 rounded font-bold text-xs cursor-pointer"
+            >
+              Exit Print Mode
+            </button>
+          </div>
+        </div>
+      );
+    }
 
     return (
-      <div className="flex-1 p-6 md:p-8 max-w-[1000px] mx-auto w-full box-border flex flex-col gap-6 printable-container">
+      <div className="flex-1 p-6 md:p-8 max-w-[1100px] mx-auto w-full box-border flex flex-col gap-6">
         
-        {/* Back navigation buttons */}
-        <div className="flex justify-between items-center no-print">
+        {/* Navigation back and print bar */}
+        <div className="flex justify-between items-center flex-wrap gap-3">
           <Link to="/dashboard/reports" className="text-xs text-accentColor hover:underline">← Back to reports repository</Link>
-          <div className="flex gap-2">
+          
+          <div className="flex items-center gap-2">
             <button 
-              onClick={printReport}
-              className="py-1.5 px-4 rounded-lg text-xs font-bold bg-accentColor text-white hover:bg-violet-600 transition-all cursor-pointer border-none shadow-[0_0_12px_rgba(99,102,241,0.2)]"
+              onClick={() => navigate(`/dashboard/reports/${rep.id}/preview`)}
+              className="py-1.5 px-3 bg-accentColor text-white text-xs font-bold rounded-lg hover:bg-violet-600 border-none cursor-pointer flex items-center gap-1 shadow-[0_0_12px_rgba(99,102,241,0.2)]"
             >
-              <Printer size={13} className="inline mr-1" />
-              <span>Print / Export PDF</span>
+              <Printer size={13} />
+              <span>Browser Print Preview</span>
+            </button>
+            <button 
+              onClick={() => downloadJSON(rep)}
+              className="py-1.5 px-3 bg-bgSecondary border border-borderColor text-textSecondary hover:text-textPrimary rounded-lg text-xs font-bold cursor-pointer flex items-center gap-1"
+            >
+              <Download size={13} />
+              <span>Export JSON</span>
             </button>
           </div>
         </div>
 
-        {/* Printable report page body */}
-        <div ref={reportRef} className="bg-bgSecondary border border-borderColor rounded-2xl p-8 shadow-2xl flex flex-col gap-8 text-xs md:text-sm printable-content">
-          {/* Header cover letter format */}
-          <div className="flex justify-between items-start border-b border-borderColor pb-5 flex-wrap gap-4">
+        {/* Tab Navigation header */}
+        <div className="flex gap-1.5 overflow-x-auto border-b border-borderColor pb-0.5">
+          {[
+            { id: 'executive', label: 'Executive Layout' },
+            { id: 'technical', label: 'Technical Layout' },
+            { id: 'findings', label: 'Compliance Findings' },
+            { id: 'traffic', label: 'Traffic Overview' },
+            { id: 'ai-analysis', label: 'AI Model summary' }
+          ].map(tab => {
+            const isActive = tab.id === 'executive' 
+              ? isExecActive 
+              : subRoute === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => navigate(`/dashboard/reports/${rep.id}/${tab.id === 'executive' ? '' : tab.id}`)}
+                className={`py-2 px-4 border-b-2 text-xs font-bold cursor-pointer transition-colors ${
+                  isActive ? 'border-accentColor text-accentColor' : 'border-transparent text-textSecondary hover:text-textPrimary'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Report cover banner details */}
+        <div className="bg-bgSecondary border border-borderColor rounded-xl p-6 shadow-xl flex flex-col gap-4">
+          <div className="flex justify-between items-start flex-wrap gap-4 border-b border-borderColor pb-4">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <FileText size={22} className="text-accentColor" />
-                <span className="font-extrabold text-lg text-textPrimary tracking-tight">CipherScope Compliance Report</span>
-              </div>
-              <span className="text-[10px] text-textSecondary font-mono uppercase tracking-widest block">AUDITOR NODE: CIPHERSCOPE AGENT | TEAM: new gen</span>
-              <span className="text-[10px] text-textSecondary font-mono block mt-1">Generated: {rep.created} | Mapped Scope: {rep.testbedName}</span>
+              <h2 className="text-lg md:text-xl font-bold text-textPrimary">{rep.title}</h2>
+              <span className="text-[10px] text-textSecondary font-mono block mt-1">
+                Report ID: {rep.id} | Version: v{rep.version} | Generated By: {wizardForm.author}
+              </span>
             </div>
             <div className={`px-3 py-1 rounded text-center border font-mono ${getRiskColor(rep.riskScore)}`}>
               <span className="text-[9px] uppercase tracking-wider text-textSecondary block font-sans">SECURITY SCORE</span>
-              <strong className="text-lg font-extrabold">{rep.riskScore} / 100</strong>
+              <strong className="text-base font-extrabold">{rep.riskScore} / 100</strong>
             </div>
           </div>
 
-          {/* SIMULATION MODE ALERT BANNER */}
-          <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 flex gap-3 items-start relative overflow-hidden no-print">
-            <div className="absolute top-0 right-0 h-full w-1.5 bg-amber-500"></div>
-            <AlertTriangle className="text-amber-500 shrink-0 mt-0.5" size={16} />
-            <div>
-              <h4 className="text-[10px] font-bold text-textPrimary uppercase tracking-wider">DEMONSTRATION DOCUMENT</h4>
-              <p className="text-[9px] text-textSecondary leading-relaxed mt-0.5">
-                This compliance document contains synthesized laboratory variables. Decryption of raw network packets has not been executed.
-              </p>
-            </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-mono text-textSecondary">
+            <div>Project: <strong className="text-textPrimary">{rep.project}</strong></div>
+            <div>Testbed: <strong className="text-textPrimary">{rep.testbed}</strong></div>
+            <div>Capture: <strong className="text-textPrimary truncate block">{rep.capture}</strong></div>
+            <div>Risk Level: <strong className="text-textPrimary">{rep.riskLevel}</strong></div>
           </div>
+        </div>
 
-          {/* EXECUTIVE REPORT SECTIONS */}
-          {showExec && (
-            <div className="flex flex-col gap-6">
+        {/* Tab view routing details */}
+        <div className="bg-bgSecondary border border-borderColor rounded-xl p-6 shadow-xl leading-relaxed">
+          
+          {/* View: Executive Layout */}
+          {isExecActive && (
+            <div className="flex flex-col gap-6 animate-fade-in text-xs md:text-sm">
               <div className="border-b border-borderColor pb-2">
-                <h2 className="text-base font-extrabold text-textPrimary uppercase tracking-wider">I. Executive Summary</h2>
+                <h3 className="text-sm font-extrabold text-textPrimary uppercase tracking-wider">I. Executive Posture Summary</h3>
               </div>
-              <p className="text-textSecondary leading-relaxed">
-                This audit certifies that the evaluated laboratory VPN testbed gateway (associated scope: <strong className="text-textPrimary">{rep.testbedName}</strong>) has been scanned using machine learning sequence pattern models. Key lifetimes are rotation-compliant (28800s). Cryptographic ciphers utilize secure AEAD standards (<strong className="text-textPrimary">{rep.encryption}</strong>). Perfect Forward Secrecy is active, ensuring key isolation boundaries.
+              <p className="text-textSecondary">
+                This compliance document certifies that the evaluated VPN testbed gateway (associated project: <strong className="text-textPrimary">{rep.project}</strong>) has been analyzed. Encryption protocols conform to AEAD standards. Diffie-Hellman parameter sizes match modern guidelines, though legacy prime factorization risks were flagged in secondary channels.
               </p>
 
               <div>
-                <h3 className="text-xs font-bold text-textSecondary uppercase tracking-wider mb-3">Overall Security Posture</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-sans text-center">
-                  <div className="p-4 bg-bgTertiary border border-borderColor rounded-xl">
-                    <span className="text-[9px] text-textSecondary uppercase font-bold block mb-1">Tunnel Encryption</span>
-                    <strong className="text-successColor font-extrabold">SECURE ({rep.encryption})</strong>
-                  </div>
-                  <div className="p-4 bg-bgTertiary border border-borderColor rounded-xl">
-                    <span className="text-[9px] text-textSecondary uppercase font-bold block mb-1">Key Agreement Group</span>
-                    <strong className="text-successColor font-extrabold">SECURE (DH Group {rep.dhGroup})</strong>
-                  </div>
-                  <div className="p-4 bg-bgTertiary border border-borderColor rounded-xl">
-                    <span className="text-[9px] text-textSecondary uppercase font-bold block mb-1">Perfect Forward Secrecy</span>
-                    <strong className={`font-extrabold ${rep.pfsEnabled ? 'text-successColor' : 'text-dangerColor'}`}>
-                      {rep.pfsEnabled ? 'ACTIVE' : 'VULNERABLE'}
-                    </strong>
-                  </div>
+                <h4 className="text-xs font-bold text-textSecondary uppercase tracking-wider mb-3">Overall Health Breakdown</h4>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-mono">
+                  {scoreBreakdowns.slice(0, 4).map((item, idx) => (
+                    <div key={idx} className="p-3 bg-bgTertiary border border-borderColor rounded-xl">
+                      <span className="text-[9px] text-textSecondary uppercase font-sans font-bold block mb-1">{item.label}</span>
+                      <strong className="text-base font-extrabold text-textPrimary">{item.score} / 100</strong>
+                    </div>
+                  ))}
                 </div>
               </div>
-
-              {/* Recommended executive actions */}
-              <div>
-                <h3 className="text-xs font-bold text-textSecondary uppercase tracking-wider mb-2">Recommended Actions</h3>
-                <ul className="list-disc pl-5 text-xs text-textSecondary flex flex-col gap-2 leading-relaxed">
-                  <li>Mandate ECDH group 19 key agreements on all active phase 1 configurations.</li>
-                  <li>Instate custom ESP padding blocks to mask side-channel packet size timings (VoIP leakage).</li>
-                  <li>Enable sequence numbers replay windows checking across decapsulation modules.</li>
-                </ul>
-              </div>
             </div>
           )}
 
-          {/* TECHNICAL REPORT SECTIONS */}
-          {showTech && (
-            <div className="flex flex-col gap-6 border-t border-borderColor pt-6 mt-4">
+          {/* View: Technical Layout */}
+          {isTechActive && (
+            <div className="flex flex-col gap-6 animate-fade-in text-xs md:text-sm">
               <div className="border-b border-borderColor pb-2">
-                <h2 className="text-base font-extrabold text-textPrimary uppercase tracking-wider">II. Technical Deep-Dive & Logs</h2>
+                <h3 className="text-sm font-extrabold text-textPrimary uppercase tracking-wider">II. Technical Specifications Analysis</h3>
               </div>
+              <p className="text-textSecondary">
+                Standard cryptographic handshakes are evaluated under IKEv2 specifications. The security association database (SADB) details active SPIs and sequence values.
+              </p>
 
-              {/* Configurations parameters */}
+              {/* Cryptographic table */}
               <div>
-                <h3 className="text-xs font-bold text-textSecondary uppercase tracking-wider mb-3">Tunnel Parameters Codeblock</h3>
-                <pre className="bg-bgPrimary p-4 border border-borderColor rounded-lg text-[9px] font-mono text-emerald-400 overflow-x-auto leading-relaxed max-h-40">
-{`# Generated ipsec.conf for compliance checking
-conn audited-scope
-    authby=secret
-    left=192.168.1.100
-    leftsubnet=192.168.1.0/24
-    right=10.0.0.2
-    rightsubnet=10.0.0.0/24
-    ike=ikev2-${rep.encryption.toLowerCase().includes('gcm') ? 'aes256gcm16' : 'aes256'}-sha256-modp${rep.dhGroup}!
-    esp=${rep.encryption.toLowerCase().includes('gcm') ? 'aes256gcm16' : 'aes256'}-sha256!
-    keylife=28800s
-    dpdaction=restart
-    auto=start`}
-                </pre>
-              </div>
-
-              {/* Metric tables */}
-              <div>
-                <h3 className="text-xs font-bold text-textSecondary uppercase tracking-wider mb-3">Audit Checklist Details</h3>
-                <table className="w-full border-collapse text-left text-xs">
-                  <thead>
-                    <tr className="bg-bgTertiary text-textSecondary font-semibold border-b border-borderColor">
-                      <th className="py-2.5 px-3">Audit Metric Target</th>
-                      <th className="py-2.5 px-3">Status</th>
-                      <th className="py-2.5 px-3">Evidence Captured</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-textPrimary font-mono">
-                    <tr className="border-b border-borderColor/40">
-                      <td className="py-2 px-3 font-sans">IKE Version Checker</td>
-                      <td className="py-2 px-3"><span className="text-successColor font-bold">PASS</span></td>
-                      <td className="py-2 px-3">IKEv2 (RFC 7296) verified.</td>
-                    </tr>
-                    <tr className="border-b border-borderColor/40">
-                      <td className="py-2 px-3 font-sans">Sequence Anti-Replay</td>
-                      <td className="py-2 px-3"><span className="text-successColor font-bold">PASS</span></td>
-                      <td className="py-2 px-3">64-frame counter window active.</td>
-                    </tr>
-                    <tr className="border-b border-borderColor/40">
-                      <td className="py-2 px-3 font-sans">Metadata timing check</td>
-                      <td className="py-2 px-3"><span className="text-warningColor font-bold">WARN</span></td>
-                      <td className="py-2 px-3">VoIP RTP flow leaked via size signatures.</td>
-                    </tr>
-                  </tbody>
-                </table>
+                <h4 className="text-xs font-bold text-textSecondary uppercase tracking-wider mb-3">Cryptographic Suites Assessment</h4>
+                <div className="overflow-x-auto rounded-lg border border-borderColor bg-bgPrimary/30">
+                  <table className="w-full border-collapse text-left text-xs font-sans">
+                    <thead>
+                      <tr className="bg-bgTertiary text-textSecondary border-b border-borderColor">
+                        <th className="py-2 px-3">Algorithm</th>
+                        <th className="py-2 px-3">Category</th>
+                        <th className="py-2 px-3">Key Size</th>
+                        <th className="py-2 px-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-textPrimary font-mono">
+                      <tr className="border-b border-borderColor/40">
+                        <td className="py-2 px-3 font-semibold">AES-256-GCM</td>
+                        <td className="py-2 px-3">Symmetric Cipher</td>
+                        <td className="py-2 px-3">256-bit</td>
+                        <td className="py-2 px-3"><span className="px-1.5 py-0.2 rounded bg-successColor/10 text-successColor border border-successColor/20 text-[9px] font-bold">PASS</span></td>
+                      </tr>
+                      <tr className="border-b border-borderColor/40">
+                        <td className="py-2 px-3 font-semibold">DH Group 19 (ECDH)</td>
+                        <td className="py-2 px-3">Key Agreement</td>
+                        <td className="py-2 px-3">256-bit</td>
+                        <td className="py-2 px-3"><span className="px-1.5 py-0.2 rounded bg-successColor/10 text-successColor border border-successColor/20 text-[9px] font-bold">PASS</span></td>
+                      </tr>
+                      <tr className="border-b border-borderColor/40">
+                        <td className="py-2 px-3 font-semibold">MODP Group 2 (Legacy)</td>
+                        <td className="py-2 px-3">Key Agreement</td>
+                        <td className="py-2 px-3">1024-bit</td>
+                        <td className="py-2 px-3"><span className="px-1.5 py-0.2 rounded bg-dangerColor/10 text-dangerColor border border-dangerColor/20 text-[9px] font-bold">FAIL</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}
 
-          {/* Signoff */}
-          <div className="border-t border-borderColor pt-6 mt-6 flex justify-between items-center text-[10px] text-textSecondary font-mono uppercase">
-            <span>ISSUED BY: CIPHERSCOPE SOC STACK</span>
-            <span>VERIFIED: NIST SP 800-77 REVISION 1</span>
-          </div>
+          {/* View: Findings */}
+          {isFindingsActive && (
+            <div className="flex flex-col gap-6 animate-fade-in">
+              <div className="border-b border-borderColor pb-2">
+                <h3 className="text-sm font-extrabold text-textPrimary uppercase tracking-wider">III. Identified Compliance Findings</h3>
+              </div>
+              <div className="flex flex-col gap-4 font-mono text-[11px] text-textSecondary">
+                <div className="p-4 bg-bgTertiary border border-borderColor rounded-xl">
+                  <div className="flex justify-between items-center mb-2">
+                    <strong className="text-rose-400 text-xs">[HIGH] PFS Disabled Configuration</strong>
+                    <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 text-[9px] border border-rose-500/20 font-bold uppercase font-sans">Vulnerable</span>
+                  </div>
+                  <p className="text-textSecondary leading-relaxed font-sans">
+                    Session negotiation derives Child SA keys from the parent IKE key without running ephemeral Diffie-Hellman keys swaps. Compromising parent keys grants access to decrypted logs of all sessions.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* View: Traffic */}
+          {isTrafficActive && (
+            <div className="flex flex-col gap-6 animate-fade-in text-xs md:text-sm">
+              <div className="border-b border-borderColor pb-2">
+                <h3 className="text-sm font-extrabold text-textPrimary uppercase tracking-wider">IV. Captured Traffic Breakdown</h3>
+              </div>
+              <p className="text-textSecondary">
+                Timing data parameters parsed from: <strong className="text-textPrimary font-mono">{rep.capture}</strong>.
+              </p>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center font-mono">
+                <div className="p-3 bg-bgTertiary border border-borderColor rounded-xl">
+                  <span className="text-[9px] text-textSecondary uppercase font-sans block mb-1">VoIP RTP Volume</span>
+                  <strong className="text-sm font-bold text-accentColor">45% (21,730 pkts)</strong>
+                </div>
+                <div className="p-3 bg-bgTertiary border border-borderColor rounded-xl">
+                  <span className="text-[9px] text-textSecondary uppercase font-sans block mb-1">Video Streams</span>
+                  <strong className="text-sm font-bold text-indigo-400">28% (13,521 pkts)</strong>
+                </div>
+                <div className="p-3 bg-bgTertiary border border-borderColor rounded-xl">
+                  <span className="text-[9px] text-textSecondary uppercase font-sans block mb-1">Web Traffic</span>
+                  <strong className="text-sm font-bold text-cyan-400">15% (7,243 pkts)</strong>
+                </div>
+                <div className="p-3 bg-bgTertiary border border-borderColor rounded-xl">
+                  <span className="text-[9px] text-textSecondary uppercase font-sans block mb-1">ICMP Diagnostics</span>
+                  <strong className="text-sm font-bold text-gray-400">12% (5,797 pkts)</strong>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* View: AI Analysis */}
+          {isAIActive && (
+            <div className="flex flex-col gap-6 animate-fade-in text-xs md:text-sm">
+              <div className="border-b border-borderColor pb-2">
+                <h3 className="text-sm font-extrabold text-textPrimary uppercase tracking-wider">V. Neural Network Model Classifications</h3>
+              </div>
+              <p className="text-textSecondary">
+                ResNet-18 and Bi-LSTM models evaluated timing jitter sequences without looking at payload decrypted content.
+              </p>
+
+              <div className="flex flex-col gap-3 font-mono text-[10px] text-textSecondary">
+                <div>
+                  <div className="flex justify-between mb-0.5"><span>Protocol Classification Accuracy</span><span>98.2%</span></div>
+                  <div className="h-2 bg-bgTertiary rounded-full overflow-hidden"><div className="h-full bg-accentColor w-[98.2%]" /></div>
+                </div>
+                <div>
+                  <div className="flex justify-between mb-0.5"><span>App Flow Classification Confidence</span><span>97.8%</span></div>
+                  <div className="h-2 bg-bgTertiary rounded-full overflow-hidden"><div className="h-full bg-indigo-500 w-[97.8%]" /></div>
+                </div>
+              </div>
+            </div>
+          )}
+
         </div>
       </div>
     );
   }
 
   // ----------------------------------------------------
-  // ROUTE 2: Report Generation Wizard (/reports/generate)
-  // ----------------------------------------------------
-  if (location.pathname.includes('generate')) {
-    return (
-      <div className="flex-1 p-6 md:p-8 max-w-[650px] mx-auto w-full box-border flex flex-col gap-6">
-        <div className="bg-bgSecondary border border-borderColor rounded-xl p-6 shadow-2xl flex flex-col gap-5">
-          <div className="border-b border-borderColor pb-3 mb-2">
-            <h1 className="text-lg font-bold text-textPrimary">Generate Audit Document</h1>
-            <p className="text-xs text-textSecondary">Select pipeline targets to compile a compliance report.</p>
-          </div>
-
-          <form onSubmit={handleCreateReport} className="flex flex-col gap-4 text-xs">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold text-textSecondary uppercase tracking-wider">Report Title</label>
-              <input 
-                type="text" 
-                className="w-full py-2.5 px-3 rounded-lg bg-bgTertiary border border-borderColor text-textPrimary text-xs outline-none focus:border-accentColor"
-                placeholder="E.g. Monthly Gateway Audit"
-                value={wizard.title}
-                onChange={(e) => setWizard({ ...wizard, title: e.target.value })}
-                required
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold text-textSecondary uppercase tracking-wider">VPN Testbed Target</label>
-                <select 
-                  className="w-full py-2.5 px-3 rounded-lg bg-bgTertiary border border-borderColor text-textPrimary text-xs cursor-pointer outline-none"
-                  value={wizard.testbed}
-                  onChange={(e) => setWizard({ ...wizard, testbed: e.target.value })}
-                >
-                  <option value="tb-9f8c">Primary Gateway Audit Scope</option>
-                  <option value="tb-4a7b">Legacy Branch Connection</option>
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold text-textSecondary uppercase tracking-wider">Report Layout Type</label>
-                <select 
-                  className="w-full py-2.5 px-3 rounded-lg bg-bgTertiary border border-borderColor text-textPrimary text-xs cursor-pointer outline-none"
-                  value={wizard.type}
-                  onChange={(e) => setWizard({ ...wizard, type: e.target.value })}
-                >
-                  <option value="Executive">Executive Summary Only</option>
-                  <option value="Technical">Technical Specifications Only</option>
-                  <option value="Both">Combined Compliance (Executive & Tech)</option>
-                </select>
-              </div>
-            </div>
-
-            <button 
-              type="submit"
-              className="w-full py-2 px-4 rounded-lg text-xs font-bold bg-accentColor text-white hover:bg-violet-600 transition-all border-none cursor-pointer mt-3"
-            >
-              Compile & Open Report Preview
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
-
-  // ----------------------------------------------------
-  // ROUTE 3: Reports Repository List (/reports)
+  // DEFAULT ROUTE: Reports List dashboard (/reports)
   // ----------------------------------------------------
   return (
-    <div className="flex-1 p-6 md:p-8 max-w-[1400px] mx-auto w-full box-border flex flex-col gap-6">
+    <div className="flex-1 p-6 md:p-8 max-w-[1400px] mx-auto w-full box-border flex flex-col gap-6 font-sans">
       
-      {/* Simulation sandbox warning banner */}
+      {/* Simulation Banner */}
       <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 flex gap-3 items-start relative overflow-hidden">
         <div className="absolute top-0 right-0 h-full w-1.5 bg-amber-500"></div>
         <AlertTriangle className="text-amber-500 shrink-0 mt-0.5" size={18} />
         <div>
-          <h4 className="text-xs font-bold text-textPrimary uppercase tracking-wider">REPORT EXPORT SIMULATION</h4>
+          <h4 className="text-xs font-bold text-textPrimary uppercase tracking-wider">COMPLIANCE REPORT REPOSITORY</h4>
           <p className="text-[11px] text-textSecondary leading-relaxed mt-1">
-            Print commands route formatting to the local browser device print daemon. No physical data is transmitted to external corporate servers.
+            Generated PDF/JSON compliance sheets document laboratory parameters. Real hardware cryptographic key extraction or active firewall rekeying requires terminal keys.
           </p>
         </div>
       </div>
 
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-2">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-textPrimary">Reports Repository</h1>
-          <p className="text-xs text-textSecondary">Generate, preview, or export printable technical compliance documents.</p>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-textPrimary mb-1">Compliance Reports</h1>
+          <p className="text-textSecondary text-sm">Review, print, and generate executive or technical compliance certificates.</p>
         </div>
-        <button 
-          onClick={() => navigate('/dashboard/reports/generate')}
-          className="flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-xs font-bold bg-accentColor text-white hover:bg-violet-600 transition-all cursor-pointer border-none"
-        >
-          <Plus size={14} />
-          <span>Compile New Report</span>
-        </button>
+        <div className="flex gap-2 w-full md:w-auto">
+          <button
+            onClick={() => setIsCompareOpen(true)}
+            className="py-2 px-3 border border-borderColor bg-bgSecondary text-textSecondary hover:text-textPrimary text-xs font-bold rounded-lg cursor-pointer"
+          >
+            Compare Versions
+          </button>
+          <button 
+            onClick={() => navigate('/dashboard/reports/generate')}
+            className="flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-xs font-bold bg-accentColor text-white hover:bg-violet-600 transition-all cursor-pointer border-none shadow-[0_0_12px_rgba(99,102,241,0.2)]"
+          >
+            <Plus size={14} />
+            <span>Generate Report</span>
+          </button>
+        </div>
       </div>
 
-      {/* Reports Table database */}
-      <div className="bg-bgSecondary border border-borderColor rounded-xl overflow-hidden shadow-2xl">
+      {/* Reports Metrics Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+        {[
+          { label: 'Total Reports', val: reports.length, icon: FileText, color: 'text-accentColor' },
+          { label: 'Generated Month', val: reports.length, icon: Calendar, color: 'text-successColor' },
+          { label: 'Executive Files', val: reports.filter(r => r.type === 'Executive' || r.type === 'Both').length, icon: Shield, color: 'text-sky-400' },
+          { label: 'Technical Audits', val: reports.filter(r => r.type === 'Technical' || r.type === 'Both').length, icon: Cpu, color: 'text-purple-400' },
+          { label: 'Pending Jobs', val: 0, icon: Settings, color: 'text-warningColor' },
+          { label: 'Failed Jobs', val: 0, icon: AlertTriangle, color: 'text-dangerColor' }
+        ].map((item, idx) => (
+          <div key={idx} className="bg-bgSecondary border border-borderColor rounded-xl p-4 flex flex-col justify-between shadow-lg">
+            <div className="flex justify-between items-start">
+              <span className="text-[9px] text-textSecondary uppercase font-bold leading-none">{item.label}</span>
+              <item.icon size={13} className={item.color} />
+            </div>
+            <strong className="text-lg font-extrabold text-textPrimary leading-none mt-3.5 block">{item.val}</strong>
+          </div>
+        ))}
+      </div>
+
+      {/* Datatable list */}
+      <div className="bg-bgSecondary border border-borderColor rounded-xl overflow-hidden shadow-xl w-full">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="bg-bgTertiary text-textSecondary font-semibold border-b border-borderColor">
-                <th className="py-3 px-4">Report ID</th>
-                <th className="py-3 px-4">Document Title</th>
-                <th className="py-3 px-4">Report Type</th>
-                <th className="py-3 px-4">Targeted VPN Scope</th>
-                <th className="py-3 px-4">Compiled Date</th>
-                <th className="py-3 px-4">Post-Rating</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+              <tr className="bg-bgTertiary text-textSecondary border-b border-borderColor">
+                <th className="py-2.5 px-3">Report ID</th>
+                <th className="py-2.5 px-3">Report Name</th>
+                <th className="py-2.5 px-3">VPN Testbed</th>
+                <th className="py-2.5 px-3">Type</th>
+                <th className="py-2.5 px-3">Rating</th>
+                <th className="py-2.5 px-3">Status</th>
+                <th className="py-2.5 px-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="text-textPrimary font-mono">
-              {reports.map(r => (
-                <tr key={r.id} className="border-b border-borderColor hover:bg-bgTertiary/30 transition-colors">
-                  <td className="py-3 px-4 font-bold">{r.id}</td>
-                  <td className="py-3 px-4 font-sans font-semibold text-accentColor hover:underline">
-                    <Link to={`/dashboard/reports/${r.id}`}>{r.title}</Link>
-                  </td>
-                  <td className="py-3 px-4 font-sans">{r.type} Audit</td>
-                  <td className="py-3 px-4 font-sans text-textSecondary">{r.testbedName}</td>
-                  <td className="py-3 px-4">{r.created}</td>
-                  <td className="py-3 px-4 font-sans">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                      r.riskScore >= 80 ? 'text-successColor bg-successColor/10 border-successColor/20' : 'text-dangerColor bg-dangerColor/10 border-dangerColor/20'
-                    }`}>
-                      Grade {r.riskScore >= 80 ? 'A-' : 'C+'}
+            <tbody className="text-textPrimary font-mono text-[10px]">
+              {reports.map(rep => (
+                <tr key={rep.id} className="border-b border-borderColor/40 hover:bg-bgTertiary/30 transition-colors">
+                  <td className="py-3 px-3 font-semibold">{rep.id}</td>
+                  <td className="py-3 px-3 font-sans font-semibold text-textPrimary">{rep.title}</td>
+                  <td className="py-3 px-3 font-sans text-textSecondary">{rep.testbed}</td>
+                  <td className="py-3 px-3 font-sans">
+                    <span className="px-1.5 py-0.2 rounded bg-bgTertiary border border-borderColor text-[9px] font-bold text-textSecondary">
+                      {rep.type}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right font-sans">
+                  <td className="py-3 px-3">
+                    <span className={`px-1.5 py-0.2 rounded font-sans text-[9px] font-bold border ${getRiskColor(rep.riskScore)}`}>
+                      {rep.riskScore}/100
+                    </span>
+                  </td>
+                  <td className="py-3 px-3 font-sans">
+                    <span className="px-1.5 py-0.2 rounded bg-successColor/10 border border-successColor/20 text-successColor text-[9px] font-bold">
+                      {rep.status}
+                    </span>
+                  </td>
+                  <td className="py-3 px-3 text-right font-sans flex justify-end gap-1.5">
                     <button 
-                      onClick={() => navigate(`/dashboard/reports/${r.id}`)}
-                      className="p-1 text-textSecondary hover:text-accentColor transition-colors cursor-pointer bg-bgTertiary border border-borderColor rounded mr-1"
-                      title="Preview Document"
+                      onClick={() => navigate(`/dashboard/reports/${rep.id}`)}
+                      className="p-1 hover:text-accentColor bg-bgTertiary border border-borderColor rounded"
+                      title="Inspect Report"
                     >
                       <Eye size={12} />
                     </button>
                     <button 
-                      onClick={() => handleDuplicate(r)}
-                      className="p-1 text-textSecondary hover:text-textPrimary transition-colors cursor-pointer bg-bgTertiary border border-borderColor rounded mr-1"
+                      onClick={() => handleRegenerate(rep)}
+                      className="p-1 hover:text-successColor bg-bgTertiary border border-borderColor rounded"
+                      title="Regenerate Report"
+                    >
+                      <Settings size={12} />
+                    </button>
+                    <button 
+                      onClick={() => handleDuplicate(rep)}
+                      className="p-1 hover:text-sky-400 bg-bgTertiary border border-borderColor rounded"
                       title="Duplicate Report"
                     >
                       <Copy size={12} />
                     </button>
                     <button 
-                      onClick={handleShare}
-                      className="p-1 text-textSecondary hover:text-textPrimary transition-colors cursor-pointer bg-bgTertiary border border-borderColor rounded mr-1"
-                      title="Share link"
-                    >
-                      <Share2 size={12} />
-                    </button>
-                    <button 
-                      onClick={() => setReports(reports.filter(x => x.id !== r.id))}
-                      className="p-1 text-textSecondary hover:text-dangerColor transition-colors cursor-pointer bg-bgTertiary border border-borderColor rounded"
+                      onClick={() => handleDelete(rep.id)}
+                      className="p-1 hover:text-dangerColor bg-bgTertiary border border-borderColor rounded"
                       title="Delete Report"
                     >
                       <Trash2 size={12} />
@@ -420,6 +931,34 @@ conn audited-scope
           </table>
         </div>
       </div>
+
+      {/* Compare Modal version comparisons */}
+      <Dialog isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} title="Report Version Comparisons">
+        <div className="flex flex-col gap-4 text-xs font-sans text-textSecondary leading-normal">
+          <p>Compare parsed variables differences across generated versions (e.g. rep-1 v1 vs v2):</p>
+          <div className="grid grid-cols-2 gap-4 border-t border-borderColor pt-3">
+            <div className="p-3 bg-bgTertiary/40 rounded border border-borderColor">
+              <strong className="text-textPrimary block mb-1">Version v1</strong>
+              <span>Security rating: 87/100</span>
+              <p className="mt-1 font-mono text-[10px]">Ciphers: AES-256-GCM | DH: Group 19 | PFS: Enabled</p>
+            </div>
+            <div className="p-3 bg-bgTertiary/40 rounded border border-borderColor">
+              <strong className="text-textPrimary block mb-1">Version v2 (Updated)</strong>
+              <span>Security rating: 92/100</span>
+              <p className="mt-1 font-mono text-[10px]">Ciphers: AES-256-GCM | DH: Group 19 | PFS: Enabled</p>
+            </div>
+          </div>
+        </div>
+      </Dialog>
+
+      {/* Floating Toast Notification */}
+      {toastMessage && (
+        <Toast 
+          message={toastMessage} 
+          type={toastType} 
+          onClose={() => setToastMessage('')} 
+        />
+      )}
 
     </div>
   );

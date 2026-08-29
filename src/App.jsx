@@ -290,9 +290,7 @@ export default function App() {
               
               <Route path="threat-matrix" element={<ThreatMatrix isDemoMode={isDemoMode} />} />
               
-              <Route path="reports" element={<ReportGenerator config={config} isDemoMode={isDemoMode} />} />
-              <Route path="reports/:id" element={<ReportGenerator config={config} isDemoMode={isDemoMode} />} />
-              <Route path="reports/generate" element={<ReportGenerator config={config} isDemoMode={isDemoMode} />} />
+              <Route path="reports/*" element={<ReportGenerator config={config} isDemoMode={isDemoMode} />} />
               
               <Route path="datasets" element={<Datasets />} />
               <Route path="datasets/:id" element={<Datasets />} />
