@@ -7,6 +7,7 @@ const Home = lazy(() => import('./pages/public/Home'));
 const About = lazy(() => import('./pages/public/About'));
 const Features = lazy(() => import('./pages/public/Features'));
 const Technology = lazy(() => import('./pages/public/Technology'));
+const Architecture = lazy(() => import('./pages/public/Architecture'));
 const Documentation = lazy(() => import('./pages/public/Documentation'));
 const Contact = lazy(() => import('./pages/public/Contact'));
 const Login = lazy(() => import('./pages/public/Login'));
@@ -190,6 +191,7 @@ export default function App() {
             <Route path="/about" element={<About />} />
             <Route path="/features" element={<Features />} />
             <Route path="/technology" element={<Technology />} />
+            <Route path="/technology/architecture" element={<Architecture />} />
             <Route path="/documentation" element={<Documentation />} />
             <Route path="/documentation/:docId" element={<Documentation />} />
             <Route path="/contact" element={<Contact />} />
