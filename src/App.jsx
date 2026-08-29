@@ -1,15 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import ErrorBoundary from './components/common/ErrorBoundary';
 
-// Public pages
-import Home from './pages/public/Home';
-import About from './pages/public/About';
-import Features from './pages/public/Features';
-import Technology from './pages/public/Technology';
-import Documentation from './pages/public/Documentation';
-import Contact from './pages/public/Contact';
-import Login from './pages/public/Login';
-import Register from './pages/public/Register';
+// Public pages (Lazy loaded)
+const Home = lazy(() => import('./pages/public/Home'));
+const About = lazy(() => import('./pages/public/About'));
+const Features = lazy(() => import('./pages/public/Features'));
+const Technology = lazy(() => import('./pages/public/Technology'));
+const Documentation = lazy(() => import('./pages/public/Documentation'));
+const Contact = lazy(() => import('./pages/public/Contact'));
+const Login = lazy(() => import('./pages/public/Login'));
+const Register = lazy(() => import('./pages/public/Register'));
 
 // Dashboard layout and common components
 import DashboardLayout from './components/common/DashboardLayout';
@@ -22,18 +23,18 @@ import AIEngine from './components/AIEngine';
 import SecurityAuditor from './components/SecurityAuditor';
 import ReportGenerator from './components/ReportGenerator';
 
-// New dashboard pages
-import Projects from './pages/dashboard/Projects';
-import Datasets from './pages/dashboard/Datasets';
-import Models from './pages/dashboard/Models';
-import Settings from './pages/dashboard/Settings';
-import ThreatMatrix from './pages/dashboard/ThreatMatrix';
-import CommandCenter from './pages/dashboard/CommandCenter';
+// New dashboard pages (Lazy loaded)
+const Projects = lazy(() => import('./pages/dashboard/Projects'));
+const Datasets = lazy(() => import('./pages/dashboard/Datasets'));
+const Models = lazy(() => import('./pages/dashboard/Models'));
+const Settings = lazy(() => import('./pages/dashboard/Settings'));
+const ThreatMatrix = lazy(() => import('./pages/dashboard/ThreatMatrix'));
+const CommandCenter = lazy(() => import('./pages/dashboard/CommandCenter'));
 
-// Error pages
-import NotFound from './pages/error/NotFound';
-import Forbidden from './pages/error/Forbidden';
-import ServerError from './pages/error/ServerError';
+// Error pages (Lazy loaded)
+const NotFound = lazy(() => import('./pages/error/NotFound'));
+const Forbidden = lazy(() => import('./pages/error/Forbidden'));
+const ServerError = lazy(() => import('./pages/error/ServerError'));
 
 import './App.css';
 
@@ -176,123 +177,132 @@ export default function App() {
 
   return (
     <HashRouter>
-      <Routes>
-        {/* Public Routes */}
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/features" element={<Features />} />
-        <Route path="/technology" element={<Technology />} />
-        <Route path="/documentation" element={<Documentation />} />
-        <Route path="/documentation/:docId" element={<Documentation />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+      <ErrorBoundary>
+        <Suspense fallback={
+          <div className="min-h-screen bg-bgPrimary text-textSecondary font-mono text-xs flex flex-col justify-center items-center gap-3">
+            <div className="w-6.5 h-6.5 border-2 border-accentColor border-t-transparent rounded-full animate-spin"></div>
+            <span>Synchronizing CipherScope SOC Suite...</span>
+          </div>
+        }>
+          <Routes>
+            {/* Public Routes */}
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/features" element={<Features />} />
+            <Route path="/technology" element={<Technology />} />
+            <Route path="/documentation" element={<Documentation />} />
+            <Route path="/documentation/:docId" element={<Documentation />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
 
-        {/* Dashboard Operations Layout */}
-        <Route path="/dashboard" element={<DashboardLayout stats={stats} />}>
-          <Route index element={<Navigate to="overview" replace />} />
-          <Route path="overview" element={
-            <DashboardOverview 
-              config={config} 
-              stats={stats} 
-              onAddPackets={handleTriggerSimulate} 
-            />
-          } />
-          <Route path="command-center" element={<CommandCenter />} />
-          <Route path="projects" element={<Projects />} />
-          <Route path="projects/:projectId" element={<Projects />} />
-          
-          <Route path="testbeds" element={
-            <TestbedConfigurator 
-              config={config} 
-              setConfig={setConfig} 
-              onAddPackets={handleTriggerSimulate} 
-            />
-          } />
-          <Route path="testbeds/:id" element={
-            <TestbedConfigurator 
-              config={config} 
-              setConfig={setConfig} 
-              onAddPackets={handleTriggerSimulate} 
-            />
-          } />
-          
-          <Route path="captures" element={
-            <TrafficInspector 
-              packets={packets} 
-              onClearPackets={handleClearPackets} 
-            />
-          } />
-          <Route path="captures/:id" element={
-            <TrafficInspector 
-              packets={packets} 
-              onClearPackets={handleClearPackets} 
-            />
-          } />
-          
-          <Route path="traffic" element={
-            <TestbedConfigurator 
-              config={config} 
-              setConfig={setConfig} 
-              onAddPackets={handleTriggerSimulate} 
-            />
-          } />
-          <Route path="traffic/:id" element={
-            <TestbedConfigurator 
-              config={config} 
-              setConfig={setConfig} 
-              onAddPackets={handleTriggerSimulate} 
-            />
-          } />
-          
-          <Route path="ai-analysis" element={
-            <AIEngine 
-              config={config} 
-              stats={stats} 
-              onTriggerScan={handleTriggerScan} 
-            />
-          } />
-          <Route path="ai-analysis/:id" element={
-            <AIEngine 
-              config={config} 
-              stats={stats} 
-              onTriggerScan={handleTriggerScan} 
-            />
-          } />
-          
-          <Route path="security" element={<SecurityAuditor config={config} />} />
-          <Route path="security/:id" element={<SecurityAuditor config={config} />} />
-          <Route path="security/findings" element={<SecurityAuditor config={config} />} />
-          <Route path="security/compliance" element={<SecurityAuditor config={config} />} />
-          <Route path="security/cryptography" element={<SecurityAuditor config={config} />} />
-          <Route path="security/replay" element={<SecurityAuditor config={config} />} />
-          <Route path="security/metadata" element={<SecurityAuditor config={config} />} />
-          
-          <Route path="threat-matrix" element={<ThreatMatrix />} />
-          
-          <Route path="reports" element={<ReportGenerator config={config} />} />
-          <Route path="reports/:id" element={<ReportGenerator config={config} />} />
-          <Route path="reports/generate" element={<ReportGenerator config={config} />} />
-          
-          <Route path="datasets" element={<Datasets />} />
-          <Route path="datasets/:id" element={<Datasets />} />
-          
-          <Route path="models" element={<Models />} />
-          <Route path="models/:id" element={<Models />} />
-          
-          <Route path="settings" element={<Settings />} />
-          <Route path="settings/profile" element={<Settings />} />
-          <Route path="settings/security" element={<Settings />} />
-          <Route path="settings/api" element={<Settings />} />
-          <Route path="settings/notifications" element={<Settings />} />
-        </Route>
+            {/* Dashboard Operations Layout */}
+            <Route path="/dashboard" element={<DashboardLayout stats={stats} />}>
+              <Route index element={<Navigate to="overview" replace />} />
+              <Route path="overview" element={
+                <DashboardOverview 
+                  config={config} 
+                  stats={stats} 
+                  onAddPackets={handleTriggerSimulate} 
+                />
+              } />
+              <Route path="command-center" element={<CommandCenter />} />
+              <Route path="projects" element={<Projects />} />
+              <Route path="projects/:projectId" element={<Projects />} />
+              
+              <Route path="testbeds" element={
+                <TestbedConfigurator 
+                  config={config} 
+                  setConfig={setConfig} 
+                  onAddPackets={handleTriggerSimulate} 
+                />
+              } />
+              <Route path="testbeds/:id" element={
+                <TestbedConfigurator 
+                  config={config} 
+                  setConfig={setConfig} 
+                  onAddPackets={handleTriggerSimulate} 
+                />
+              } />
+              
+              <Route path="captures" element={
+                <TrafficInspector 
+                  packets={packets} 
+                  onClearPackets={handleClearPackets} 
+                />
+              } />
+              <Route path="captures/:id" element={
+                <TrafficInspector 
+                  packets={packets} 
+                  onClearPackets={handleClearPackets} 
+                />
+              } />
+              
+              <Route path="traffic" element={
+                <TestbedConfigurator 
+                  config={config} 
+                  setConfig={setConfig} 
+                  onAddPackets={handleTriggerSimulate} 
+                />
+              } />
+              <Route path="traffic/:id" element={
+                <TestbedConfigurator 
+                  config={config} 
+                  setConfig={setConfig} 
+                  onAddPackets={handleTriggerSimulate} 
+                />
+              } />
+              
+              <Route path="ai-analysis" element={
+                <AIEngine 
+                  config={config} 
+                  stats={stats} 
+                  onTriggerScan={handleTriggerScan} 
+                />
+              } />
+              <Route path="ai-analysis/:id" element={
+                <AIEngine 
+                  config={config} 
+                  stats={stats} 
+                  onTriggerScan={handleTriggerScan} 
+                />
+              } />
+              
+              <Route path="security" element={<SecurityAuditor config={config} />} />
+              <Route path="security/:id" element={<SecurityAuditor config={config} />} />
+              <Route path="security/findings" element={<SecurityAuditor config={config} />} />
+              <Route path="security/compliance" element={<SecurityAuditor config={config} />} />
+              <Route path="security/cryptography" element={<SecurityAuditor config={config} />} />
+              <Route path="security/replay" element={<SecurityAuditor config={config} />} />
+              <Route path="security/metadata" element={<SecurityAuditor config={config} />} />
+              
+              <Route path="threat-matrix" element={<ThreatMatrix />} />
+              
+              <Route path="reports" element={<ReportGenerator config={config} />} />
+              <Route path="reports/:id" element={<ReportGenerator config={config} />} />
+              <Route path="reports/generate" element={<ReportGenerator config={config} />} />
+              
+              <Route path="datasets" element={<Datasets />} />
+              <Route path="datasets/:id" element={<Datasets />} />
+              
+              <Route path="models" element={<Models />} />
+              <Route path="models/:id" element={<Models />} />
+              
+              <Route path="settings" element={<Settings />} />
+              <Route path="settings/profile" element={<Settings />} />
+              <Route path="settings/security" element={<Settings />} />
+              <Route path="settings/api" element={<Settings />} />
+              <Route path="settings/notifications" element={<Settings />} />
+            </Route>
 
-        {/* System Error fallbacks */}
-        <Route path="/404" element={<NotFound />} />
-        <Route path="/403" element={<Forbidden />} />
-        <Route path="/500" element={<ServerError />} />
-        <Route path="*" element={<Navigate to="/404" replace />} />
-      </Routes>
+            {/* System Error fallbacks */}
+            <Route path="/404" element={<NotFound />} />
+            <Route path="/403" element={<Forbidden />} />
+            <Route path="/500" element={<ServerError />} />
+            <Route path="*" element={<Navigate to="/404" replace />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
     </HashRouter>
   );
 }
