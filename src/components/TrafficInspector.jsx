@@ -183,7 +183,7 @@ export default function TrafficInspector({ packets, onClearPackets }) {
 
                 <div>
                   <strong className="text-textPrimary block mb-2">Hexadecimal Payload Dump</strong>
-                  <div className="font-mono text-[10px] bg-bgPrimary border border-borderColor rounded-lg p-3 text-emerald-400 whitespace-pre-wrap break-all max-h-[160px] overflow-y-auto">
+                  <div className="font-mono text-[10px] bg-bgPrimary border border-borderColor rounded-lg p-3 text-emerald-400 whitespace-pre-wrap break-all max - h - [160px] overflow-y-auto">
                     {selectedPacket.hexDump}
                   </div>
                 </div>
