@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import Dialog from './common/Dialog';
 import Toast from './common/Toast';
+import { transformAssessmentToReport } from '../services/reportTransformer';
 
 export default function ReportGenerator({ config, isDemoMode }) {
   const location = useLocation();
@@ -130,6 +131,8 @@ export default function ReportGenerator({ config, isDemoMode }) {
         const targetTb = testbeds.find(t => t.id === wizardForm.testbedId);
         const targetCap = captures.find(c => c.id === wizardForm.captureId);
 
+        const tempReport = transformAssessmentToReport(targetProj, targetTb, targetCap);
+
         const repId = `rep-${Math.random().toString(16).substring(2, 5)}`;
         const result = {
           id: repId,
@@ -138,8 +141,8 @@ export default function ReportGenerator({ config, isDemoMode }) {
           project: targetProj.name,
           testbed: targetTb.name,
           capture: targetCap.filename,
-          riskScore: targetTb.id === 'tb-3' ? 52 : 87,
-          riskLevel: targetTb.id === 'tb-3' ? 'High' : 'Medium',
+          riskScore: tempReport.securityScore,
+          riskLevel: tempReport.riskLevel,
           created: new Date().toISOString().split('T')[0],
           status: 'Completed',
           version: 1
@@ -179,13 +182,24 @@ export default function ReportGenerator({ config, isDemoMode }) {
   };
 
   const downloadJSON = (rep) => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(rep, null, 2));
+    const activeProject = projects.find(p => p.name === rep.project) || projects[0];
+    const activeTestbed = testbeds.find(t => t.name === rep.testbed) || testbeds[0];
+    const activeCapture = captures.find(c => c.filename === rep.capture) || captures[0];
+    const doc = transformAssessmentToReport(activeProject, activeTestbed, activeCapture);
+
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(doc, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute("href", dataStr);
     downloadAnchor.setAttribute("download", `cipherscope-report-${rep.id}.json`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
+  };
+
+  const getRiskColor = (score) => {
+    if (score >= 85) return 'text-successColor bg-successColor/10 border-successColor/20';
+    if (score >= 70) return 'text-warningColor bg-warningColor/10 border-warningColor/20';
+    return 'text-dangerColor bg-dangerColor/10 border-dangerColor/20';
   };
 
   // ----------------------------------------------------
@@ -486,6 +500,12 @@ export default function ReportGenerator({ config, isDemoMode }) {
     const rep = reports.find(r => r.id === reportId) || reports[0];
     const isPrintPreview = subRoute === 'preview';
 
+    // Resolve dynamic data using the report transformer pipeline!
+    const activeProject = projects.find(p => p.name === rep.project) || projects[0];
+    const activeTestbed = testbeds.find(t => t.name === rep.testbed) || testbeds[0];
+    const activeCapture = captures.find(c => c.filename === rep.capture) || captures[0];
+    const doc = transformAssessmentToReport(activeProject, activeTestbed, activeCapture);
+
     // Subpage routing toggles inside report
     const isTechActive = subRoute === 'technical';
     const isExecActive = subRoute === 'executive' || !subRoute; 
@@ -494,13 +514,13 @@ export default function ReportGenerator({ config, isDemoMode }) {
     const isAIActive = subRoute === 'ai-analysis';
 
     const scoreBreakdowns = [
-      { label: 'Cryptographic Strength', score: 92 },
-      { label: 'Configuration Compliance', score: 84 },
-      { label: 'Security Association', score: 88 },
-      { label: 'Replay Protection', score: 95 },
-      { label: 'Perfect Forward Secrecy', score: rep.id === 'rep-2' ? 100 : 70 },
-      { label: 'Cipher Strength', score: 96 },
-      { label: 'Metadata Protection', score: 78 }
+      { label: 'Cryptographic Strength', score: doc.scoreBreakdowns.cryptographicStrength },
+      { label: 'Configuration Compliance', score: doc.scoreBreakdowns.configurationCompliance },
+      { label: 'Security Association', score: doc.scoreBreakdowns.securityAssociation },
+      { label: 'Replay Protection', score: doc.scoreBreakdowns.replayProtection },
+      { label: 'Perfect Forward Secrecy', score: doc.scoreBreakdowns.perfectForwardSecrecy },
+      { label: 'Cipher Strength', score: doc.scoreBreakdowns.cipherStrength },
+      { label: 'Metadata Protection', score: doc.scoreBreakdowns.metadataProtection }
     ];
 
     // Simulated printable preview layout
@@ -522,31 +542,33 @@ export default function ReportGenerator({ config, isDemoMode }) {
           <div className="flex flex-col gap-6 text-sm">
             <div>
               <h2 className="text-base font-bold uppercase border-b border-gray-400 pb-1 mb-2">1. Cover Page Summary</h2>
-              <div><strong className="font-semibold">Project Scope:</strong> {rep.project}</div>
-              <div><strong className="font-semibold">Testbed Host:</strong> {rep.testbed}</div>
-              <div><strong className="font-semibold">Analyzed PCAP Capture:</strong> {rep.capture}</div>
-              <div><strong className="font-semibold">Calculated Security Score:</strong> {rep.riskScore} / 100</div>
-              <div><strong className="font-semibold">Operational Risk:</strong> {rep.riskLevel} Risk</div>
+              <div><strong className="font-semibold">Project Scope:</strong> {doc.project}</div>
+              <div><strong className="font-semibold">Testbed Host:</strong> {doc.testbed}</div>
+              <div><strong className="font-semibold">Analyzed PCAP Capture:</strong> {doc.capture}</div>
+              <div><strong className="font-semibold">Calculated Security Score:</strong> {doc.securityScore} / 100</div>
+              <div><strong className="font-semibold">Operational Risk:</strong> {doc.riskLevel} Risk</div>
             </div>
 
             <div>
               <h2 className="text-base font-bold uppercase border-b border-gray-400 pb-1 mb-2">2. Executive Summary</h2>
               <p className="text-gray-700 leading-relaxed">
-                This document certifies that the evaluated laboratory VPN testbed gateway (associated scope: {rep.testbed}) has been audited using machine learning timing vectors classifiers. Cryptographic parameters are rotation-compliant (28800s). Cryptographic ciphers utilize secure AEAD standards (AES-GCM). Perfect Forward Secrecy is active, ensuring key isolation boundaries.
+                {doc.executiveSummary}
               </p>
             </div>
 
             <div>
               <h2 className="text-base font-bold uppercase border-b border-gray-400 pb-1 mb-2">3. Compliance Findings</h2>
               <div className="flex flex-col gap-3 font-mono text-xs">
-                <div className="p-3 bg-gray-100 border border-gray-300 rounded">
-                  <span className="font-bold text-red-600 block">[CRITICAL] Outdated Diffie-Hellman Exchange</span>
-                  <p className="text-gray-700 mt-1 font-sans">The SA negotiation utilizes MODP Group 2 (1024-bit prime group). Transition policies to ECDH Group 19 (256-bit Random ECP).</p>
-                </div>
-                <div className="p-3 bg-gray-100 border border-gray-300 rounded">
-                  <span className="font-bold text-amber-600 block">[HIGH] Perfect Forward Secrecy Deactivated</span>
-                  <p className="text-gray-700 mt-1 font-sans">Session keys are directly derived from the master key without ephemeral DH refreshes. Enable PFS in IPSec config.</p>
-                </div>
+                {doc.findings.length === 0 ? (
+                  <p className="font-sans text-gray-600">No critical compliance vulnerabilities identified.</p>
+                ) : (
+                  doc.findings.map((f, idx) => (
+                    <div key={idx} className="p-3 bg-gray-100 border border-gray-300 rounded">
+                      <span className="font-bold text-red-600 block">[{f.severity.toUpperCase()}] {f.title}</span>
+                      <p className="text-gray-700 mt-1 font-sans">{f.desc}</p>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -630,17 +652,17 @@ export default function ReportGenerator({ config, isDemoMode }) {
                 Report ID: {rep.id} | Version: v{rep.version} | Generated By: {wizardForm.author}
               </span>
             </div>
-            <div className={`px-3 py-1 rounded text-center border font-mono ${getRiskColor(rep.riskScore)}`}>
+            <div className={`px-3 py-1 rounded text-center border font-mono ${getRiskColor(doc.securityScore)}`}>
               <span className="text-[9px] uppercase tracking-wider text-textSecondary block font-sans">SECURITY SCORE</span>
-              <strong className="text-base font-extrabold">{rep.riskScore} / 100</strong>
+              <strong className="text-base font-extrabold">{doc.securityScore} / 100</strong>
             </div>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-mono text-textSecondary">
-            <div>Project: <strong className="text-textPrimary">{rep.project}</strong></div>
-            <div>Testbed: <strong className="text-textPrimary">{rep.testbed}</strong></div>
-            <div>Capture: <strong className="text-textPrimary truncate block">{rep.capture}</strong></div>
-            <div>Risk Level: <strong className="text-textPrimary">{rep.riskLevel}</strong></div>
+            <div>Project: <strong className="text-textPrimary">{doc.project}</strong></div>
+            <div>Testbed: <strong className="text-textPrimary">{doc.testbed}</strong></div>
+            <div>Capture: <strong className="text-textPrimary truncate block">{doc.capture}</strong></div>
+            <div>Risk Level: <strong className="text-textPrimary">{doc.riskLevel}</strong></div>
           </div>
         </div>
 
@@ -654,7 +676,7 @@ export default function ReportGenerator({ config, isDemoMode }) {
                 <h3 className="text-sm font-extrabold text-textPrimary uppercase tracking-wider">I. Executive Posture Summary</h3>
               </div>
               <p className="text-textSecondary">
-                This compliance document certifies that the evaluated VPN testbed gateway (associated project: <strong className="text-textPrimary">{rep.project}</strong>) has been analyzed. Encryption protocols conform to AEAD standards. Diffie-Hellman parameter sizes match modern guidelines, though legacy prime factorization risks were flagged in secondary channels.
+                {doc.executiveSummary}
               </p>
 
               <div>
@@ -678,44 +700,16 @@ export default function ReportGenerator({ config, isDemoMode }) {
                 <h3 className="text-sm font-extrabold text-textPrimary uppercase tracking-wider">II. Technical Specifications Analysis</h3>
               </div>
               <p className="text-textSecondary">
-                Standard cryptographic handshakes are evaluated under IKEv2 specifications. The security association database (SADB) details active SPIs and sequence values.
+                Standard cryptographic handshakes are evaluated under {doc.configSummary.ikeVersion} specifications. The security association database (SADB) details active parameters:
               </p>
 
-              {/* Cryptographic table */}
-              <div>
-                <h4 className="text-xs font-bold text-textSecondary uppercase tracking-wider mb-3">Cryptographic Suites Assessment</h4>
-                <div className="overflow-x-auto rounded-lg border border-borderColor bg-bgPrimary/30">
-                  <table className="w-full border-collapse text-left text-xs font-sans">
-                    <thead>
-                      <tr className="bg-bgTertiary text-textSecondary border-b border-borderColor">
-                        <th className="py-2 px-3">Algorithm</th>
-                        <th className="py-2 px-3">Category</th>
-                        <th className="py-2 px-3">Key Size</th>
-                        <th className="py-2 px-3">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="text-textPrimary font-mono">
-                      <tr className="border-b border-borderColor/40">
-                        <td className="py-2 px-3 font-semibold">AES-256-GCM</td>
-                        <td className="py-2 px-3">Symmetric Cipher</td>
-                        <td className="py-2 px-3">256-bit</td>
-                        <td className="py-2 px-3"><span className="px-1.5 py-0.2 rounded bg-successColor/10 text-successColor border border-successColor/20 text-[9px] font-bold">PASS</span></td>
-                      </tr>
-                      <tr className="border-b border-borderColor/40">
-                        <td className="py-2 px-3 font-semibold">DH Group 19 (ECDH)</td>
-                        <td className="py-2 px-3">Key Agreement</td>
-                        <td className="py-2 px-3">256-bit</td>
-                        <td className="py-2 px-3"><span className="px-1.5 py-0.2 rounded bg-successColor/10 text-successColor border border-successColor/20 text-[9px] font-bold">PASS</span></td>
-                      </tr>
-                      <tr className="border-b border-borderColor/40">
-                        <td className="py-2 px-3 font-semibold">MODP Group 2 (Legacy)</td>
-                        <td className="py-2 px-3">Key Agreement</td>
-                        <td className="py-2 px-3">1024-bit</td>
-                        <td className="py-2 px-3"><span className="px-1.5 py-0.2 rounded bg-dangerColor/10 text-dangerColor border border-dangerColor/20 text-[9px] font-bold">FAIL</span></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+              <div className="p-4 bg-bgTertiary/50 border border-borderColor rounded-xl flex flex-col gap-2 font-mono text-xs text-textSecondary">
+                <div>IPsec Mode: <strong className="text-textPrimary">{doc.configSummary.mode}</strong></div>
+                <div>Protocol headers: <strong className="text-textPrimary">{doc.configSummary.protocol}</strong></div>
+                <div>Encryption suite: <strong className="text-textPrimary">{doc.configSummary.encryption}</strong></div>
+                <div>Diffie-Hellman Group: <strong className="text-textPrimary">Group {doc.configSummary.dhGroup}</strong></div>
+                <div>PFS: <strong className="text-textPrimary">{doc.configSummary.pfs}</strong></div>
+                <div>Replay protection: <strong className="text-textPrimary">Enabled (64-packet sliding window)</strong></div>
               </div>
             </div>
           )}
@@ -727,15 +721,26 @@ export default function ReportGenerator({ config, isDemoMode }) {
                 <h3 className="text-sm font-extrabold text-textPrimary uppercase tracking-wider">III. Identified Compliance Findings</h3>
               </div>
               <div className="flex flex-col gap-4 font-mono text-[11px] text-textSecondary">
-                <div className="p-4 bg-bgTertiary border border-borderColor rounded-xl">
-                  <div className="flex justify-between items-center mb-2">
-                    <strong className="text-rose-400 text-xs">[HIGH] PFS Disabled Configuration</strong>
-                    <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 text-[9px] border border-rose-500/20 font-bold uppercase font-sans">Vulnerable</span>
+                {doc.findings.length === 0 ? (
+                  <div className="text-textSecondary p-4 bg-bgTertiary/30 border border-borderColor rounded-xl font-sans">
+                    No critical security vulnerabilities identified for this configuration profile.
                   </div>
-                  <p className="text-textSecondary leading-relaxed font-sans">
-                    Session negotiation derives Child SA keys from the parent IKE key without running ephemeral Diffie-Hellman keys swaps. Compromising parent keys grants access to decrypted logs of all sessions.
-                  </p>
-                </div>
+                ) : (
+                  doc.findings.map((f, idx) => (
+                    <div key={idx} className="p-4 bg-bgTertiary border border-borderColor rounded-xl">
+                      <div className="flex justify-between items-center mb-2">
+                        <strong className="text-rose-400 text-xs">[{f.severity.toUpperCase()}] {f.title}</strong>
+                        <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 text-[9px] border border-rose-500/20 font-bold uppercase font-sans">
+                          {f.severity}
+                        </span>
+                      </div>
+                      <p className="text-textSecondary leading-relaxed font-sans">{f.desc}</p>
+                      <div className="mt-2 text-[10px] text-textSecondary font-sans">
+                        <strong className="text-textPrimary">Recommendation:</strong> {f.recommendation}
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           )}
@@ -747,26 +752,16 @@ export default function ReportGenerator({ config, isDemoMode }) {
                 <h3 className="text-sm font-extrabold text-textPrimary uppercase tracking-wider">IV. Captured Traffic Breakdown</h3>
               </div>
               <p className="text-textSecondary">
-                Timing data parameters parsed from: <strong className="text-textPrimary font-mono">{rep.capture}</strong>.
+                Timing data parameters parsed from: <strong className="text-textPrimary font-mono">{doc.capture}</strong>.
               </p>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center font-mono">
-                <div className="p-3 bg-bgTertiary border border-borderColor rounded-xl">
-                  <span className="text-[9px] text-textSecondary uppercase font-sans block mb-1">VoIP RTP Volume</span>
-                  <strong className="text-sm font-bold text-accentColor">45% (21,730 pkts)</strong>
-                </div>
-                <div className="p-3 bg-bgTertiary border border-borderColor rounded-xl">
-                  <span className="text-[9px] text-textSecondary uppercase font-sans block mb-1">Video Streams</span>
-                  <strong className="text-sm font-bold text-indigo-400">28% (13,521 pkts)</strong>
-                </div>
-                <div className="p-3 bg-bgTertiary border border-borderColor rounded-xl">
-                  <span className="text-[9px] text-textSecondary uppercase font-sans block mb-1">Web Traffic</span>
-                  <strong className="text-sm font-bold text-cyan-400">15% (7,243 pkts)</strong>
-                </div>
-                <div className="p-3 bg-bgTertiary border border-borderColor rounded-xl">
-                  <span className="text-[9px] text-textSecondary uppercase font-sans block mb-1">ICMP Diagnostics</span>
-                  <strong className="text-sm font-bold text-gray-400">12% (5,797 pkts)</strong>
-                </div>
+                {Object.entries(doc.trafficOverview).map(([key, val], idx) => (
+                  <div key={idx} className="p-3 bg-bgTertiary border border-borderColor rounded-xl">
+                    <span className="text-[9px] text-textSecondary uppercase font-sans block mb-1">{key} Distribution</span>
+                    <strong className="text-sm font-bold text-accentColor">{val}%</strong>
+                  </div>
+                ))}
               </div>
             </div>
           )}
@@ -783,12 +778,12 @@ export default function ReportGenerator({ config, isDemoMode }) {
 
               <div className="flex flex-col gap-3 font-mono text-[10px] text-textSecondary">
                 <div>
-                  <div className="flex justify-between mb-0.5"><span>Protocol Classification Accuracy</span><span>98.2%</span></div>
-                  <div className="h-2 bg-bgTertiary rounded-full overflow-hidden"><div className="h-full bg-accentColor w-[98.2%]" /></div>
+                  <div className="flex justify-between mb-0.5"><span>Protocol Classification Accuracy</span><span>{doc.aiConfidence.protocolIdentification}%</span></div>
+                  <div className="h-2 bg-bgTertiary rounded-full overflow-hidden"><div className="h-full bg-accentColor" style={{ width: `${doc.aiConfidence.protocolIdentification}%` }} /></div>
                 </div>
                 <div>
-                  <div className="flex justify-between mb-0.5"><span>App Flow Classification Confidence</span><span>97.8%</span></div>
-                  <div className="h-2 bg-bgTertiary rounded-full overflow-hidden"><div className="h-full bg-indigo-500 w-[97.8%]" /></div>
+                  <div className="flex justify-between mb-0.5"><span>App Flow Classification Confidence</span><span>{doc.aiConfidence.trafficClassification}%</span></div>
+                  <div className="h-2 bg-bgTertiary rounded-full overflow-hidden"><div className="h-full bg-indigo-500" style={{ width: `${doc.aiConfidence.trafficClassification}%` }} /></div>
                 </div>
               </div>
             </div>
