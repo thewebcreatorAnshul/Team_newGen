@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Search, Bell, Shield, ChevronDown, User, ShieldAlert, Cpu } from 'lucide-react';
+import { Search, Bell, Shield, ChevronDown, User, ShieldAlert, Cpu, Server } from 'lucide-react';
 import Breadcrumbs from './Breadcrumbs';
 
 export default function TopNav({ stats, onOpenCommandPalette }) {
   const [showNotificationMenu, setShowNotificationMenu] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [environment, setEnvironment] = useState('Lab 1 (Default)');
 
   const mockNotifications = [
     { id: 1, text: 'AI Model output finished for Tunnel 1', time: '2m ago', icon: Cpu, color: 'text-accentColor' },
@@ -14,31 +15,45 @@ export default function TopNav({ stats, onOpenCommandPalette }) {
 
   return (
     <header className="h-16 bg-bgSecondary border-b border-borderColor px-6 flex justify-between items-center fixed top-0 left-64 right-0 z-20">
-      {/* Breadcrumbs Left Section */}
+      {/* Dynamic breadcrumbs */}
       <div className="flex items-center gap-4">
         <Breadcrumbs />
       </div>
 
-      {/* Tools / Profile Right Section */}
-      <div className="flex items-center gap-5">
-        {/* Search Command Palette Trigger */}
+      {/* Tools, selectors, and profile triggers */}
+      <div className="flex items-center gap-4">
+        {/* Environment Selector dropdown */}
+        <div className="flex items-center gap-1.5 py-1 px-2 border border-borderColor rounded-lg bg-bgTertiary text-[10px] font-bold text-textPrimary relative">
+          <Server size={12} className="text-accentColor shrink-0" />
+          <select 
+            value={environment}
+            onChange={(e) => setEnvironment(e.target.value)}
+            className="bg-transparent border-none outline-none text-textPrimary text-[10px] font-bold cursor-pointer pr-4 focus:ring-0 focus:ring-offset-0"
+          >
+            <option value="Lab 1 (Default)">Lab 1 (Default)</option>
+            <option value="Staging Gateway">Staging Gateway</option>
+            <option value="Corporate VPN">Corporate VPN</option>
+          </select>
+        </div>
+
+        {/* Command Palette search trigger */}
         <button 
           onClick={onOpenCommandPalette}
           className="flex items-center gap-2 py-1.5 px-3 bg-bgTertiary border border-borderColor rounded-lg text-xs text-textSecondary hover:text-textPrimary transition-all cursor-pointer"
         >
           <Search size={14} />
-          <span>Quick Command...</span>
+          <span>Quick Search...</span>
           <kbd className="bg-bgSecondary py-0.5 px-1.5 border border-borderColor rounded text-[10px] font-mono">⌘K</kbd>
         </button>
 
-        {/* Notifications Icon Button */}
+        {/* Alerts panel icon */}
         <div className="relative">
           <button 
             onClick={() => setShowNotificationMenu(!showNotificationMenu)}
             className="p-2 text-textSecondary hover:text-textPrimary bg-bgTertiary border border-borderColor rounded-lg transition-colors cursor-pointer relative"
           >
             <Bell size={15} />
-            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-accentColor shadow-[0_0_6px_rgba(99,102,241,0.8)]"></span>
+            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-accentColor shadow-[0_0_6px_rgba(99,102,241,0.8)] animate-pulse"></span>
           </button>
 
           {showNotificationMenu && (
@@ -59,7 +74,7 @@ export default function TopNav({ stats, onOpenCommandPalette }) {
           )}
         </div>
 
-        {/* User Profile dropdown menu */}
+        {/* Operator User dropdown */}
         <div className="relative">
           <button 
             onClick={() => setShowProfileMenu(!showProfileMenu)}
