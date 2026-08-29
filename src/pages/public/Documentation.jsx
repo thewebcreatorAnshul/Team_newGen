@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { 
   Shield, BookOpen, Terminal, Code, Settings, Search, 
-  ChevronRight, ArrowLeft, ArrowRight, Copy, Check, Server, Network, Cpu, ShieldAlert, FileText 
+  ChevronRight, ArrowLeft, ArrowRight, Copy, Check, Server, Network, Cpu, ShieldAlert, FileText, ChevronDown 
 } from 'lucide-react';
 
 export default function Documentation() {
   const { docId = 'getting-started' } = useParams();
-  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedText, setCopiedText] = useState('');
+  const [expandedEndpoints, setExpandedEndpoints] = useState({});
 
   // Sidebar list index
   const docPages = [
@@ -25,13 +25,120 @@ export default function Documentation() {
     { id: 'security-assessment', title: 'Security Compliance Auditing', category: 'Auditing' },
     { id: 'reports', title: 'Executive Report Exports', category: 'Auditing' },
     { id: 'datasets', title: 'Datasets Ingestion spec', category: 'Resources' },
-    { id: 'api', title: 'REST API integrations', category: 'Resources' }
+    { id: 'api', title: 'REST API Explorer', category: 'Resources' }
+  ];
+
+  // REST API Swagger spec endpoints list
+  const apiEndpoints = [
+    {
+      id: 'ep-1',
+      category: 'Projects',
+      method: 'POST',
+      path: '/api/v1/projects',
+      desc: 'Initializes a new VPN compliance audit research workspace.',
+      params: [
+        { name: 'name', type: 'string', req: true, desc: 'Unique label for the project.' },
+        { name: 'objective', type: 'string', req: false, desc: 'Audit goals parameter.' }
+      ],
+      reqExample: '{\n  "name": "Production Gate Audit",\n  "objective": "NIST Compliance Verification"\n}',
+      resExample: '{\n  "id": "proj-9f8c",\n  "name": "Production Gate Audit",\n  "status": "Draft",\n  "created": "2026-08-30"\n}',
+      statusCodes: ['201 Created', '400 Bad Request', '401 Unauthorized']
+    },
+    {
+      id: 'ep-2',
+      category: 'Testbeds',
+      method: 'GET',
+      path: '/api/v1/testbeds',
+      desc: 'Retrieves a list of active simulated VPN testbed profiles.',
+      params: [],
+      reqExample: 'GET /api/v1/testbeds HTTP/1.1\nHost: api.cipherscope.lan',
+      resExample: '[\n  {\n    "id": "tb-1",\n    "name": "Gate-1 tunnel",\n    "ike_version": "IKEv2",\n    "encryption": "AES-256-GCM"\n  }\n]',
+      statusCodes: ['200 OK', '401 Unauthorized']
+    },
+    {
+      id: 'ep-3',
+      category: 'Captures',
+      method: 'POST',
+      path: '/api/v1/captures/upload',
+      desc: 'Uploads a PCAP trace binary payload to the diagnostic buffer.',
+      params: [
+        { name: 'file', type: 'binary', req: true, desc: 'PCAP raw frames capture file.' }
+      ],
+      reqExample: 'multipart/form-data; boundary=boundary\n\n--boundary\nContent-Disposition: form-data; name="file"; filename="trace.pcap"',
+      resExample: '{\n  "capture_id": "cap-3c9f",\n  "filename": "trace.pcap",\n  "packets": 12402,\n  "status": "Uploaded"\n}',
+      statusCodes: ['201 Created', '415 Unsupported Media Type']
+    },
+    {
+      id: 'ep-4',
+      category: 'Analysis',
+      method: 'POST',
+      path: '/api/v1/analysis',
+      desc: 'Triggers the neural sequence traffic classification engine to scan timing vectors.',
+      params: [
+        { name: 'capture_id', type: 'string', req: true, desc: 'Target capture trace ID.' }
+      ],
+      reqExample: '{\n  "capture_id": "cap-3c9f"\n}',
+      resExample: '{\n  "status": "completed",\n  "protocol": "ESP",\n  "ike_version": "IKEv2",\n  "confidence": 0.978,\n  "predictions": {\n    "VoIP": 0.45,\n    "Video": 0.28,\n    "Web": 0.15\n  }\n}',
+      statusCodes: ['200 OK', '404 Ingestion Capture Not Found']
+    },
+    {
+      id: 'ep-5',
+      category: 'Security',
+      method: 'GET',
+      path: '/api/v1/security/findings',
+      desc: 'Retrieves vulnerability findings parsed by compliance engine.',
+      params: [],
+      reqExample: 'GET /api/v1/security/findings HTTP/1.1',
+      resExample: '[\n  {\n    "id": "SEC-WEAK-DH",\n    "severity": "Medium",\n    "title": "Legacy MODP Diffie-Hellman Group",\n    "mitigation": "Upgrade to ECDH Group 19/20."\n  }\n]',
+      statusCodes: ['200 OK', '401 Unauthorized']
+    },
+    {
+      id: 'ep-6',
+      category: 'Reports',
+      method: 'POST',
+      path: '/api/v1/reports/generate',
+      desc: 'Compiles audit metrics to exportable report formats.',
+      params: [
+        { name: 'project_id', type: 'string', req: true, desc: 'Target project database reference.' }
+      ],
+      reqExample: '{\n  "project_id": "proj-1"\n}',
+      resExample: '{\n  "report_id": "rep-4f8c",\n  "status": "Compiled",\n  "download_url": "https://api.cipherscope.lan/reports/download/rep-4f8c.pdf"\n}',
+      statusCodes: ['201 Created', '400 Bad Request']
+    },
+    {
+      id: 'ep-7',
+      category: 'Datasets',
+      method: 'GET',
+      path: '/api/v1/datasets',
+      desc: 'Retrieves metadata indices of ingestion neural datasets.',
+      params: [],
+      reqExample: 'GET /api/v1/datasets HTTP/1.1',
+      resExample: '[\n  {\n    "id": "dataset-1",\n    "name": "IPSec Timing Profile Dataset",\n    "samples": 8490212\n  }\n]',
+      statusCodes: ['200 OK']
+    },
+    {
+      id: 'ep-8',
+      category: 'Models',
+      method: 'POST',
+      path: '/api/v1/models/retrain',
+      desc: 'Launches local optimization sweep loops for classifier training.',
+      params: [
+        { name: 'model_id', type: 'string', req: true, desc: 'Target model architecture reference.' }
+      ],
+      reqExample: '{\n  "model_id": "classifier-lstm"\n}',
+      resExample: '{\n  "job_id": "job-89f2",\n  "status": "Queued",\n  "eta_seconds": 120\n}',
+      statusCodes: ['202 Accepted', '401 Unauthorized']
+    }
   ];
 
   const handleCopy = (text, key) => {
     navigator.clipboard.writeText(text);
     setCopiedText(key);
     setTimeout(() => setCopiedText(''), 2000);
+  };
+
+  const toggleEndpoint = (id) => {
+    setExpandedEndpoints(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
   const getPageNav = () => {
@@ -405,29 +512,130 @@ export default function Documentation() {
           )}
 
           {docId === 'api' && (
-            <div className="flex flex-col gap-4 leading-relaxed animate-fade-in">
-              <h1 className="text-2xl md:text-3xl font-extrabold text-textPrimary">REST API Integrations</h1>
-              <p className="text-textSecondary">
-                Integrate CipherScope audits directly into CI/CD pipelines. We support API authentication tokens and JSON parameters queries.
+            <div className="flex flex-col gap-4 leading-relaxed animate-fade-in w-full">
+              <h1 className="text-2xl md:text-3xl font-extrabold text-textPrimary">REST API Ingestion Explorer</h1>
+              <p className="text-sm text-textSecondary">
+                Integrate CipherScope audits directly into CI/CD pipelines. This interactive API explorer maps available platform schemas.
               </p>
 
-              {/* Code block with copy */}
-              <div className="flex flex-col gap-1.5 mt-2">
-                <div className="flex justify-between items-center text-[10px] text-textSecondary font-mono uppercase bg-bgSecondary border border-borderColor px-3 py-1 rounded-t-lg">
-                  <span>CURL API INGESTION REQUEST</span>
-                  <button 
-                    onClick={() => handleCopy('curl -X POST https://api.cipherscope.lan/v1/audits \\\n  -H "Authorization: Bearer cs_live_4f8c92a10b"', 'curl')}
-                    className="hover:text-textPrimary cursor-pointer flex items-center gap-1"
-                  >
-                    {copiedText === 'curl' ? <Check size={10} /> : <Copy size={10} />}
-                    <span>Copy</span>
-                  </button>
-                </div>
-                <pre className="bg-bgPrimary p-4 border border-borderColor rounded-b-lg text-xs font-mono text-emerald-400 overflow-x-auto">
-{`curl -X POST https://api.cipherscope.lan/v1/audits \\
-  -H "Authorization: Bearer cs_live_4f8c92a10b" \\
-  -d '{"testbed_id": "tb-9f8c", "action": "run_scan"}'`}
-                </pre>
+              <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-[10px] text-textSecondary leading-relaxed my-2 font-mono uppercase">
+                DEMO MODE: ALL ENDPOINTS REPRESENT SIMULATED PLATFORM SPECIFICATIONS
+              </div>
+
+              {/* Accordion selector list */}
+              <div className="flex flex-col gap-3.5 mt-2">
+                {apiEndpoints.map(ep => {
+                  const isExpanded = !!expandedEndpoints[ep.id];
+                  const isPost = ep.method === 'POST';
+                  const isDelete = ep.method === 'DELETE';
+                  const methodColor = isPost ? 'bg-blue-500/15 text-blue-400 border-blue-500/30' : isDelete ? 'bg-red-500/15 text-red-400 border-red-500/30' : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+                  
+                  return (
+                    <div key={ep.id} className="bg-bgSecondary border border-borderColor rounded-xl overflow-hidden">
+                      {/* Accordion header button */}
+                      <button
+                        onClick={() => toggleEndpoint(ep.id)}
+                        className="w-full p-4 flex justify-between items-center bg-bgTertiary/30 hover:bg-bgTertiary/50 transition-colors border-none text-left cursor-pointer font-mono text-xs text-textPrimary"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${methodColor}`}>
+                            {ep.method}
+                          </span>
+                          <span className="font-semibold">{ep.path}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-textSecondary">
+                          <span className="text-[10px] uppercase font-sans font-bold">{ep.category}</span>
+                          <ChevronDown size={14} className={`transform transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                        </div>
+                      </button>
+
+                      {/* Accordion body panels */}
+                      {isExpanded && (
+                        <div className="p-4 border-t border-borderColor flex flex-col gap-4 text-xs font-sans">
+                          <div>
+                            <span className="text-[10px] font-bold text-textSecondary uppercase block mb-1">Description</span>
+                            <p className="text-textSecondary leading-relaxed">{ep.desc}</p>
+                          </div>
+
+                          {/* Parameters table */}
+                          {ep.params.length > 0 && (
+                            <div>
+                              <span className="text-[10px] font-bold text-textSecondary uppercase block mb-2">Request Parameters</span>
+                              <div className="overflow-x-auto rounded-lg border border-borderColor bg-bgPrimary/30">
+                                <table className="w-full border-collapse text-left text-[11px]">
+                                  <thead>
+                                    <tr className="bg-bgTertiary border-b border-borderColor text-textSecondary">
+                                      <th className="py-2 px-3">Field</th>
+                                      <th className="py-2 px-3">Type</th>
+                                      <th className="py-2 px-3">Required</th>
+                                      <th className="py-2 px-3">Description</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody className="text-textPrimary font-mono">
+                                    {ep.params.map((p, idx) => (
+                                      <tr key={idx} className="border-b border-borderColor/40 last:border-none">
+                                        <td className="py-2 px-3 font-semibold text-accentColor">{p.name}</td>
+                                        <td className="py-2 px-3">{p.type}</td>
+                                        <td className="py-2 px-3 font-sans text-[10px]">{p.req ? 'Yes' : 'No'}</td>
+                                        <td className="py-2 px-3 font-sans text-textSecondary">{p.desc}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Request example codeblock */}
+                          <div className="flex flex-col gap-1">
+                            <div className="flex justify-between items-center text-[9px] text-textSecondary font-mono uppercase bg-bgPrimary border border-borderColor px-3 py-1 rounded-t-lg">
+                              <span>REQUEST EXAMPLE</span>
+                              <button 
+                                onClick={() => handleCopy(ep.reqExample, `${ep.id}-req`)}
+                                className="hover:text-textPrimary cursor-pointer flex items-center gap-1 bg-transparent border-none text-textSecondary text-[9px]"
+                              >
+                                {copiedText === `${ep.id}-req` ? <Check size={9} /> : <Copy size={9} />}
+                                <span>Copy</span>
+                              </button>
+                            </div>
+                            <pre className="bg-bgPrimary/70 p-3 border border-borderColor border-t-none rounded-b-lg text-[10px] font-mono text-emerald-400 overflow-x-auto leading-normal">
+                              {ep.reqExample}
+                            </pre>
+                          </div>
+
+                          {/* Response example codeblock */}
+                          <div className="flex flex-col gap-1">
+                            <div className="flex justify-between items-center text-[9px] text-textSecondary font-mono uppercase bg-bgPrimary border border-borderColor px-3 py-1 rounded-t-lg">
+                              <span>RESPONSE EXAMPLE</span>
+                              <button 
+                                onClick={() => handleCopy(ep.resExample, `${ep.id}-res`)}
+                                className="hover:text-textPrimary cursor-pointer flex items-center gap-1 bg-transparent border-none text-textSecondary text-[9px]"
+                              >
+                                {copiedText === `${ep.id}-res` ? <Check size={9} /> : <Copy size={9} />}
+                                <span>Copy</span>
+                              </button>
+                            </div>
+                            <pre className="bg-bgPrimary/70 p-3 border border-borderColor border-t-none rounded-b-lg text-[10px] font-mono text-sky-400 overflow-x-auto leading-normal">
+                              {ep.resExample}
+                            </pre>
+                          </div>
+
+                          {/* Status Codes */}
+                          <div>
+                            <span className="text-[10px] font-bold text-textSecondary uppercase block mb-1">Status Codes</span>
+                            <div className="flex gap-2 flex-wrap">
+                              {ep.statusCodes.map((code, idx) => (
+                                <span key={idx} className="px-2 py-0.5 bg-bgTertiary border border-borderColor rounded text-[10px] text-textSecondary font-mono">
+                                  {code}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
