@@ -19,8 +19,8 @@
       "lifetime": 28800,
       "replayProtection": true
     },
-    "createdAt": "2026-08-30T11:54:54.388Z",
-    "updatedAt": "2026-08-30T11:54:54.392Z"
+    "createdAt": "2026-08-30T12:01:37.931Z",
+    "updatedAt": "2026-08-30T12:01:37.933Z"
   },
   {
     "id": "tb-2",
@@ -42,7 +42,7 @@
       "lifetime": 28800,
       "replayProtection": false
     },
-    "createdAt": "2026-08-30T11:54:54.388Z",
-    "updatedAt": "2026-08-30T11:54:54.392Z"
+    "createdAt": "2026-08-30T12:01:37.931Z",
+    "updatedAt": "2026-08-30T12:01:37.934Z"
   }
 ]
