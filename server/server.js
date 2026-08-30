@@ -9,7 +9,7 @@ import { requestMiddleware } from './middleware/request.js';
 import apiRouter from './routes/api.js';
 
 // Boot database tables schemas and seeds
-runMigrations();
+await runMigrations();
 
 const app = express();
 /* global process */

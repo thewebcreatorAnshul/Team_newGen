@@ -8,8 +8,8 @@
     "passwordHash": "pbkdf2_sha256$600000$adminpass",
     "twoFactorSecret": "CIPHERSCOPE2FASECRETKEY",
     "twoFactorEnabled": true,
-    "createdAt": "2026-08-30T12:20:18.770Z",
-    "updatedAt": "2026-08-30T12:20:18.770Z"
+    "createdAt": "2026-08-30T17:49:23.873Z",
+    "updatedAt": "2026-08-30T17:49:23.873Z"
   },
   {
     "id": "usr-2",
@@ -20,8 +20,8 @@
     "passwordHash": "pbkdf2_sha256$600000$analystpass",
     "twoFactorSecret": "",
     "twoFactorEnabled": false,
-    "createdAt": "2026-08-30T12:20:18.770Z",
-    "updatedAt": "2026-08-30T12:20:18.770Z"
+    "createdAt": "2026-08-30T17:49:23.873Z",
+    "updatedAt": "2026-08-30T17:49:23.873Z"
   },
   {
     "id": "usr-3",
@@ -32,8 +32,8 @@
     "passwordHash": "pbkdf2_sha256$600000$researchpass",
     "twoFactorSecret": "",
     "twoFactorEnabled": false,
-    "createdAt": "2026-08-30T12:20:18.770Z",
-    "updatedAt": "2026-08-30T12:20:18.770Z"
+    "createdAt": "2026-08-30T17:49:23.873Z",
+    "updatedAt": "2026-08-30T17:49:23.873Z"
   },
   {
     "id": "usr-4",
@@ -44,8 +44,8 @@
     "passwordHash": "pbkdf2_sha256$600000$auditpass",
     "twoFactorSecret": "",
     "twoFactorEnabled": false,
-    "createdAt": "2026-08-30T12:20:18.770Z",
-    "updatedAt": "2026-08-30T12:20:18.770Z"
+    "createdAt": "2026-08-30T17:49:23.873Z",
+    "updatedAt": "2026-08-30T17:49:23.873Z"
   },
   {
     "id": "usr-5",
@@ -56,19 +56,7 @@
     "passwordHash": "pbkdf2_sha256$600000$memberpass",
     "twoFactorSecret": "",
     "twoFactorEnabled": false,
-    "createdAt": "2026-08-30T12:20:18.770Z",
-    "updatedAt": "2026-08-30T12:20:18.770Z"
-  },
-  {
-    "id": "usr-0uyr",
-    "email": "test-1788092418773@example.com",
-    "name": "Test Operator",
-    "role": "Member",
-    "orgId": "org-q79o",
-    "passwordHash": "pbkdf2_sha256$600000$testpassword",
-    "twoFactorSecret": "",
-    "twoFactorEnabled": false,
-    "createdAt": "2026-08-30T12:20:18.774Z",
-    "updatedAt": "2026-08-30T12:20:18.774Z"
+    "createdAt": "2026-08-30T17:49:23.873Z",
+    "updatedAt": "2026-08-30T17:49:23.873Z"
   }
 ]

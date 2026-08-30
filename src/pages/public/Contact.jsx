@@ -25,7 +25,7 @@ export default function Contact() {
         </Link>
         <div className="flex gap-3">
           <Link to="/" className="py-1.5 px-4 rounded-lg text-xs font-semibold hover:bg-bgTertiary text-textPrimary transition-all">Home</Link>
-          <Link to="/login" className="py-1.5 px-4 rounded-lg text-xs font-semibold bg-accentColor text-white hover:bg-violet-600 transition-all">Sign In</Link>
+          <Link to="/dashboard/overview" className="py-1.5 px-4 rounded-lg text-xs font-semibold bg-accentColor text-white hover:bg-violet-600 transition-all">Dashboard</Link>
         </div>
       </nav>
 

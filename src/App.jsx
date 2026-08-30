@@ -1,7 +1,6 @@
 import React, { useState, lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import ErrorBoundary from './components/common/ErrorBoundary';
-import ProtectedRoute from './components/common/ProtectedRoute';
 
 // Public pages (Lazy loaded)
 const Home = lazy(() => import('./pages/public/Home'));
@@ -11,8 +10,6 @@ const Technology = lazy(() => import('./pages/public/Technology'));
 const Architecture = lazy(() => import('./pages/public/Architecture'));
 const Documentation = lazy(() => import('./pages/public/Documentation'));
 const Contact = lazy(() => import('./pages/public/Contact'));
-const Login = lazy(() => import('./pages/public/Login'));
-const Register = lazy(() => import('./pages/public/Register'));
 
 // Dashboard layout and common components
 import DashboardLayout from './components/common/DashboardLayout';
@@ -188,8 +185,10 @@ export default function App() {
           </div>
         }>
           <Routes>
+            {/* Default Route: direct to Dashboard Overview */}
+            <Route path="/" element={<Navigate to="/dashboard/overview" replace />} />
+            
             {/* Public Routes */}
-            <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
             <Route path="/features" element={<Features />} />
             <Route path="/technology" element={<Technology />} />
@@ -197,214 +196,152 @@ export default function App() {
             <Route path="/documentation" element={<Documentation />} />
             <Route path="/documentation/:docId" element={<Documentation />} />
             <Route path="/contact" element={<Contact />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
 
             {/* Dashboard Operations Layout */}
             <Route path="/dashboard" element={<DashboardLayout stats={stats} isDemoMode={isDemoMode} onToggleDemoMode={() => setIsDemoMode(!isDemoMode)} />}>
               <Route index element={<Navigate to="overview" replace />} />
               <Route path="overview" element={
-                <ProtectedRoute>
-                  <DashboardOverview 
-                    config={config} 
-                    stats={stats} 
-                    onAddPackets={handleTriggerSimulate} 
-                    isDemoMode={isDemoMode}
-                  />
-                </ProtectedRoute>
+                <DashboardOverview 
+                  config={config} 
+                  stats={stats} 
+                  onAddPackets={handleTriggerSimulate} 
+                  isDemoMode={isDemoMode}
+                />
               } />
               <Route path="command-center" element={
-                <ProtectedRoute permission="testbed.execute">
-                  <CommandCenter />
-                </ProtectedRoute>
+                <CommandCenter />
               } />
               <Route path="projects" element={
-                <ProtectedRoute permission="project.read">
-                  <Projects isDemoMode={isDemoMode} />
-                </ProtectedRoute>
+                <Projects isDemoMode={isDemoMode} />
               } />
               <Route path="projects/:projectId" element={
-                <ProtectedRoute permission="project.read">
-                  <Projects isDemoMode={isDemoMode} />
-                </ProtectedRoute>
+                <Projects isDemoMode={isDemoMode} />
               } />
               
               <Route path="testbeds" element={
-                <ProtectedRoute permission="testbed.read">
-                  <TestbedConfigurator 
-                    config={config} 
-                    setConfig={setConfig} 
-                    onAddPackets={handleTriggerSimulate} 
-                    isDemoMode={isDemoMode}
-                  />
-                </ProtectedRoute>
+                <TestbedConfigurator 
+                  config={config} 
+                  setConfig={setConfig} 
+                  onAddPackets={handleTriggerSimulate} 
+                  isDemoMode={isDemoMode}
+                />
               } />
               <Route path="testbeds/:id" element={
-                <ProtectedRoute permission="testbed.read">
-                  <TestbedConfigurator 
-                    config={config} 
-                    setConfig={setConfig} 
-                    onAddPackets={handleTriggerSimulate} 
-                    isDemoMode={isDemoMode}
-                  />
-                </ProtectedRoute>
+                <TestbedConfigurator 
+                  config={config} 
+                  setConfig={setConfig} 
+                  onAddPackets={handleTriggerSimulate} 
+                  isDemoMode={isDemoMode}
+                />
               } />
               
               <Route path="captures" element={
-                <ProtectedRoute permission="capture.read">
-                  <TrafficInspector 
-                    packets={packets} 
-                    onClearPackets={handleClearPackets} 
-                    isDemoMode={isDemoMode}
-                  />
-                </ProtectedRoute>
+                <TrafficInspector 
+                  packets={packets} 
+                  onClearPackets={handleClearPackets} 
+                  isDemoMode={isDemoMode}
+                />
               } />
               <Route path="captures/:id" element={
-                <ProtectedRoute permission="capture.read">
-                  <TrafficInspector 
-                    packets={packets} 
-                    onClearPackets={handleClearPackets} 
-                    isDemoMode={isDemoMode}
-                  />
-                </ProtectedRoute>
+                <TrafficInspector 
+                  packets={packets} 
+                  onClearPackets={handleClearPackets} 
+                  isDemoMode={isDemoMode}
+                />
               } />
               
               <Route path="traffic" element={
-                <ProtectedRoute permission="testbed.read">
-                  <TestbedConfigurator 
-                    config={config} 
-                    setConfig={setConfig} 
-                    onAddPackets={handleTriggerSimulate} 
-                    isDemoMode={isDemoMode}
-                  />
-                </ProtectedRoute>
+                <TestbedConfigurator 
+                  config={config} 
+                  setConfig={setConfig} 
+                  onAddPackets={handleTriggerSimulate} 
+                  isDemoMode={isDemoMode}
+                />
               } />
               <Route path="traffic/:id" element={
-                <ProtectedRoute permission="testbed.read">
-                  <TestbedConfigurator 
-                    config={config} 
-                    setConfig={setConfig} 
-                    onAddPackets={handleTriggerSimulate} 
-                    isDemoMode={isDemoMode}
-                  />
-                </ProtectedRoute>
+                <TestbedConfigurator 
+                  config={config} 
+                  setConfig={setConfig} 
+                  onAddPackets={handleTriggerSimulate} 
+                  isDemoMode={isDemoMode}
+                />
               } />
               
               <Route path="ai-analysis" element={
-                <ProtectedRoute permission="ai.read">
-                  <AIEngine 
-                    config={config} 
-                    stats={stats} 
-                    onTriggerScan={handleTriggerScan} 
-                    isDemoMode={isDemoMode}
-                  />
-                </ProtectedRoute>
+                <AIEngine 
+                  config={config} 
+                  stats={stats} 
+                  onTriggerScan={handleTriggerScan} 
+                  isDemoMode={isDemoMode}
+                />
               } />
               <Route path="ai-analysis/:id" element={
-                <ProtectedRoute permission="ai.read">
-                  <AIEngine 
-                    config={config} 
-                    stats={stats} 
-                    onTriggerScan={handleTriggerScan} 
-                    isDemoMode={isDemoMode}
-                  />
-                </ProtectedRoute>
+                <AIEngine 
+                  config={config} 
+                  stats={stats} 
+                  onTriggerScan={handleTriggerScan} 
+                  isDemoMode={isDemoMode}
+                />
               } />
               
               <Route path="security" element={
-                <ProtectedRoute permission="security.read">
-                  <SecurityAuditor config={config} isDemoMode={isDemoMode} />
-                </ProtectedRoute>
+                <SecurityAuditor config={config} isDemoMode={isDemoMode} />
               } />
               <Route path="security/:id" element={
-                <ProtectedRoute permission="security.read">
-                  <SecurityAuditor config={config} isDemoMode={isDemoMode} />
-                </ProtectedRoute>
+                <SecurityAuditor config={config} isDemoMode={isDemoMode} />
               } />
               <Route path="security/findings" element={
-                <ProtectedRoute permission="security.read">
-                  <SecurityAuditor config={config} isDemoMode={isDemoMode} />
-                </ProtectedRoute>
+                <SecurityAuditor config={config} isDemoMode={isDemoMode} />
               } />
               <Route path="security/compliance" element={
-                <ProtectedRoute permission="security.read">
-                  <SecurityAuditor config={config} isDemoMode={isDemoMode} />
-                </ProtectedRoute>
+                <SecurityAuditor config={config} isDemoMode={isDemoMode} />
               } />
               <Route path="security/cryptography" element={
-                <ProtectedRoute permission="security.read">
-                  <SecurityAuditor config={config} isDemoMode={isDemoMode} />
-                </ProtectedRoute>
+                <SecurityAuditor config={config} isDemoMode={isDemoMode} />
               } />
               <Route path="security/replay" element={
-                <ProtectedRoute permission="security.read">
-                  <SecurityAuditor config={config} isDemoMode={isDemoMode} />
-                </ProtectedRoute>
+                <SecurityAuditor config={config} isDemoMode={isDemoMode} />
               } />
               <Route path="security/metadata" element={
-                <ProtectedRoute permission="security.read">
-                  <SecurityAuditor config={config} isDemoMode={isDemoMode} />
-                </ProtectedRoute>
+                <SecurityAuditor config={config} isDemoMode={isDemoMode} />
               } />
               
               <Route path="threat-matrix" element={
-                <ProtectedRoute permission="security.read">
-                  <ThreatMatrix isDemoMode={isDemoMode} />
-                </ProtectedRoute>
+                <ThreatMatrix isDemoMode={isDemoMode} />
               } />
               
               <Route path="reports/*" element={
-                <ProtectedRoute permission="report.download">
-                  <ReportGenerator config={config} isDemoMode={isDemoMode} />
-                </ProtectedRoute>
+                <ReportGenerator config={config} isDemoMode={isDemoMode} />
               } />
               
               <Route path="datasets" element={
-                <ProtectedRoute permission="dataset.read">
-                  <Datasets />
-                </ProtectedRoute>
+                <Datasets />
               } />
               <Route path="datasets/:id" element={
-                <ProtectedRoute permission="dataset.read">
-                  <Datasets />
-                </ProtectedRoute>
+                <Datasets />
               } />
               
               <Route path="models" element={
-                <ProtectedRoute permission="model.read">
-                  <Models />
-                </ProtectedRoute>
+                <Models />
               } />
               <Route path="models/:id" element={
-                <ProtectedRoute permission="model.read">
-                  <Models />
-                </ProtectedRoute>
+                <Models />
               } />
               
               <Route path="settings" element={
-                <ProtectedRoute>
-                  <Settings />
-                </ProtectedRoute>
+                <Settings />
               } />
               <Route path="settings/profile" element={
-                <ProtectedRoute>
-                  <Settings />
-                </ProtectedRoute>
+                <Settings />
               } />
               <Route path="settings/security" element={
-                <ProtectedRoute>
-                  <Settings />
-                </ProtectedRoute>
+                <Settings />
               } />
               <Route path="settings/api" element={
-                <ProtectedRoute>
-                  <Settings />
-                </ProtectedRoute>
+                <Settings />
               } />
               <Route path="settings/notifications" element={
-                <ProtectedRoute>
-                  <Settings />
-                </ProtectedRoute>
+                <Settings />
               } />
             </Route>
 

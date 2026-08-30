@@ -46,9 +46,6 @@ export default function Home() {
           <a href="#pricing" className="hover:text-textPrimary transition-colors">Pricing</a>
         </div>
         <div className="flex items-center gap-3">
-          <Link to="/login" className="py-1.5 px-4 rounded-lg text-xs font-semibold border border-borderColor hover:bg-bgTertiary text-textPrimary transition-all">
-            Sign In
-          </Link>
           <Link 
             to="/dashboard/overview" 
             className="py-1.5 px-4 rounded-lg text-xs font-bold bg-accentColor text-white hover:bg-violet-600 transition-all flex items-center gap-1.5 shadow-[0_0_12px_rgba(99,102,241,0.2)]"

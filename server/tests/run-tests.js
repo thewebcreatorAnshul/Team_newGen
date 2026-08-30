@@ -3,7 +3,6 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { runMigrations } from '../db/migrations.js';
-import { authService } from '../services/authService.js';
 import { securityService } from '../services/securityService.js';
 import { reportService } from '../services/reportService.js';
 import { testbedRepository } from '../repositories/testbedRepository.js';
@@ -17,30 +16,11 @@ if (fs.existsSync(DATA_DIR)) {
 }
 
 // 1. Boot database environment
-runMigrations();
+await runMigrations();
 
 async function runTests() {
   try {
-    // --------------------------------------------------------
-    // TEST 1: Authentication & User Registration
-    // --------------------------------------------------------
-    console.log('[Tests] Running Test 1: User Registration & Validation...');
-    const email = `test-${Date.now()}@example.com`;
-    const registration = await authService.register('Test Operator', email, 'test organization', 'testpassword');
-    assert.ok(registration.user.id, 'User ID should be generated');
-    assert.strictEqual(registration.user.email, email, 'Email should match');
-    assert.strictEqual(registration.user.role, 'Member', 'Default role should be Member');
-    assert.strictEqual(registration.organization.name, 'TEST ORGANIZATION', 'Organization name should be capitalized');
-    console.log('✔ Test 1 passed: User registered successfully.');
 
-    // --------------------------------------------------------
-    // TEST 2: User Login Session Verification
-    // --------------------------------------------------------
-    console.log('[Tests] Running Test 2: User Login Session...');
-    const session = await authService.login(email, 'testpassword');
-    assert.ok(session.token, 'Login should return a session token');
-    assert.strictEqual(session.user.email, email, 'Session user email should match');
-    console.log('✔ Test 2 passed: Login session verified.');
 
     // --------------------------------------------------------
     // TEST 3: Cryptographic Scoring Engine (PFS Penalties)

@@ -59,26 +59,7 @@ export default function TopNav({ stats, onOpenCommandPalette, onToggleSidebar, i
           )}
         </button>
 
-        {/* Role Selector dropdown */}
-        <div className="flex items-center gap-1.5 py-1 px-2 border border-borderColor rounded-lg bg-bgTertiary text-[10px] font-bold text-textPrimary relative">
-          <select 
-            value={userRole}
-            onChange={(e) => {
-              setUserRole(e.target.value);
-              localStorage.setItem('cs_role', e.target.value);
-            }}
-            className="bg-transparent border-none outline-none text-textPrimary text-[10px] font-bold cursor-pointer pr-4 focus:ring-0 focus:ring-offset-0"
-          >
-            <option value="Guest">Guest</option>
-            <option value="Member">Member</option>
-            <option value="Analyst">Analyst</option>
-            <option value="Researcher">Researcher</option>
-            <option value="Security Auditor">Auditor</option>
-            <option value="Organization Admin">Org Admin</option>
-            <option value="System Admin">Sys Admin</option>
-            <option value="Super Admin">Super Admin</option>
-          </select>
-        </div>
+
 
         {/* Environment Selector dropdown */}
         <div className="flex items-center gap-1.5 py-1 px-2 border border-borderColor rounded-lg bg-bgTertiary text-[10px] font-bold text-textPrimary relative">
@@ -151,7 +132,6 @@ export default function TopNav({ stats, onOpenCommandPalette, onToggleSidebar, i
               <div className="flex flex-col gap-1 mt-1">
                 <a href="#/dashboard/settings" className="p-2 hover:bg-bgTertiary rounded-md text-xs text-textPrimary block">Profile settings</a>
                 <a href="#/dashboard/settings" className="p-2 hover:bg-bgTertiary rounded-md text-xs text-textPrimary block">API Keys Manager</a>
-                <a href="#/login" className="p-2 hover:bg-red-500/10 rounded-md text-xs text-dangerColor block border-t border-borderColor mt-1">Disconnect</a>
               </div>
             </div>
           )}

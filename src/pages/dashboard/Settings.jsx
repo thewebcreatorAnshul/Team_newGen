@@ -180,13 +180,6 @@ export default function Settings() {
               <span>Enable Compact Mode</span>
             </label>
 
-            <Link 
-              to="/login"
-              className="flex items-center gap-3 py-2 px-3 rounded-lg text-xs font-bold text-dangerColor hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all mt-2"
-            >
-              <LogOut size={14} />
-              <span>Disconnect Session</span>
-            </Link>
           </div>
         </div>
 

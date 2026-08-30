@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import { authController } from '../controllers/authController.js';
 import { projectController } from '../controllers/projectController.js';
 import { testbedController } from '../controllers/testbedController.js';
 import { captureController } from '../controllers/captureController.js';
@@ -24,14 +23,7 @@ router.get('/system/health', systemController.getHealth);
 router.get('/system/logs', systemController.getLogs);
 router.get('/system/jobs', systemController.getJobs);
 
-// ==========================================
-// AUTHENTICATION
-// ==========================================
-router.post('/auth/register', authController.register);
-router.post('/auth/login', authController.login);
-router.post('/auth/2fa/setup', authController.setup2FA);
-router.post('/auth/logout', (req, res) => res.success({ message: 'Logged out successfully.' }));
-router.get('/auth/me', authController.me);
+
 
 // ==========================================
 // PROJECTS

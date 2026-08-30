@@ -52,30 +52,9 @@ export default function Sidebar({ isOpen, onClose, userRole = 'Super Admin' }) {
     }
   ];
 
-  // Helper check to filter items based on user role hierarchy
+  // Helper check to filter items based on user role hierarchy (disabled: allow all)
   const hasAccess = (itemRole) => {
-    if (userRole === 'Super Admin') return true;
-    if (userRole === 'System Admin') return true;
-    
-    if (itemRole === 'Member') {
-      return ['Member', 'Analyst', 'Researcher', 'Security Auditor', 'Organization Admin'].includes(userRole);
-    }
-    if (itemRole === 'Analyst') {
-      return ['Analyst', 'Organization Admin'].includes(userRole);
-    }
-    if (itemRole === 'Researcher') {
-      return ['Researcher'].includes(userRole);
-    }
-    if (itemRole === 'Security Auditor') {
-      return ['Security Auditor', 'Analyst'].includes(userRole);
-    }
-    if (itemRole === 'Organization Admin') {
-      return ['Organization Admin'].includes(userRole);
-    }
-    if (itemRole === 'System Admin') {
-      return false; // already checked above
-    }
-    return false;
+    return true;
   };
 
   return (
