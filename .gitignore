@@ -1,49 +1,132 @@
-# Dependency Directories
+# =========================================================
+# Team_newGen / VPN.AI
+# Complete Git Ignore Configuration
+# =========================================================
+
+
+# =========================================================
+# DEPENDENCIES
+# =========================================================
+
 node_modules/
+**/node_modules/
+
 jspm_packages/
 
-# Build Directories
+.pnpm-store/
+.npm/
+.yarn/
+.yarn-cache/
+.yarn-integrity
+
+bower_components/
+
+
+# =========================================================
+# BUILD DIRECTORIES
+# =========================================================
+
 dist/
+**/dist/
+
 build/
+**/build/
+
 out/
+**/out/
+
 .next/
 .nuxt/
+.output/
 
-# Environment Variables & Secrets
+.vite/
+.cache/
+
+.parcel-cache/
+.turbo/
+
+
+# =========================================================
+# ENVIRONMENT VARIABLES & SECRETS
+# =========================================================
+
+# All environment files
 .env
+.env.*
+*.env
+
+# Keep example environment files
+!.env.example
+!.env.development.example
+!.env.test.example
+!.env.production.example
+
+# Local environment files
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+
+# Secret / credential files
+secrets/
+credentials/
+private/
+config/secrets/
+config/private/
+
 *.pem
 *.key
+*.p12
 *.pfx
+*.crt
+*.cer
 *.cert
+*.der
+*.jks
+*.keystore
 
-# Operating System Files
-.DS_Store
-Thumbs.db
-ehthumbs.db
-Desktop.ini
+# Cloud/service credentials
+service-account*.json
+service-account.json
+*-service-account.json
+google-credentials.json
+firebase-adminsdk*.json
 
-# IDEs and Text Editors
-.idea/
-.vscode/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+# Generic credential files
+credentials.json
+secrets.json
+secrets.yaml
+secrets.yml
 
-# Temporary and Log files
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-logs/
-*.log
 
-# Keep relational seed database files in the repository for deployment, but ignore runtime modifications
+# =========================================================
+# DATABASE
+# =========================================================
+
+# Local SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Local database directories
+database/local/
+db/local/
+server/data/runtime/
+server/data/generated/
+
+# Database dumps/backups
+*.sql.gz
+*.dump
+*.bak
+
+# =========================================================
+# SERVER DATA
+# =========================================================
+
+# Ignore runtime/generated JSON data
 server/data/*.json
+
+# Keep development/seed data in Git
 !server/data/organizations.json
 !server/data/users.json
 !server/data/projects.json
@@ -58,15 +141,638 @@ server/data/*.json
 !server/data/auditLogs.json
 !server/data/aiAnalyses.json
 
-# Cache
-.eslintcache
-.gemini/
-.antigravity/
+# Runtime server files
+server/logs/
+server/tmp/
+server/temp/
+server/uploads/
+server/storage/
+server/generated/
+server/artifacts/
 
-# Large Datasets, Model Binaries, and Generated Reports
+
+# =========================================================
+# PCAP / NETWORK CAPTURE FILES
+# =========================================================
+
+# Real packet captures should NOT be committed
+*.pcap
+*.pcapng
+*.cap
+*.dmp
+
+# Compressed captures
+*.pcap.gz
+*.pcapng.gz
+*.cap.gz
+
+# Network analysis exports
+*.pcap.zip
+*.pcapng.zip
+
+# Keep documentation
+!captures/README.md
+!pcaps/README.md
+
+
+# =========================================================
+# LARGE DATASETS
+# =========================================================
+
 datasets/*
 !datasets/README.md
+
+datasets/raw/
+datasets/private/
+datasets/generated/
+datasets/processed/
+datasets/temp/
+
+# Common large dataset formats
+*.csv.gz
+*.jsonl.gz
+*.parquet
+*.feather
+*.arrow
+*.h5
+*.hdf5
+
+
+# =========================================================
+# AI / MACHINE LEARNING MODELS
+# =========================================================
+
 models/*
 !models/README.md
+
+models/checkpoints/
+models/weights/
+models/trained/
+models/generated/
+models/cache/
+
+# Model binaries
+*.pt
+*.pth
+*.onnx
+*.h5
+*.keras
+*.ckpt
+*.safetensors
+*.bin
+*.joblib
+*.pkl
+*.pickle
+
+
+# =========================================================
+# GENERATED REPORTS
+# =========================================================
+
 reports/*
 !reports/README.md
+
+reports/generated/
+reports/output/
+reports/temp/
+reports/cache/
+
+# Generated report files
+*.pdf
+*.docx
+*.xlsx
+
+
+# =========================================================
+# UPLOADS / USER FILES
+# =========================================================
+
+uploads/
+upload/
+user-uploads/
+user_uploads/
+
+storage/
+storage/uploads/
+storage/temp/
+storage/private/
+
+artifacts/
+generated/
+generated-files/
+tmp/
+temp/
+
+
+# =========================================================
+# LOGS
+# =========================================================
+
+logs/
+log/
+
+*.log
+*.log.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+lerna-debug.log*
+
+debug.log
+error.log
+combined.log
+
+
+# =========================================================
+# CACHE
+# =========================================================
+
+.eslintcache
+
+.cache/
+.cache-loader/
+.parcel-cache/
+.turbo/
+
+.nyc_output/
+.coverage/
+coverage/
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+*.tsbuildinfo
+
+
+# =========================================================
+# ANTIGRAVITY / AI DEVELOPMENT TOOLS
+# =========================================================
+
+.gemini/
+.antigravity/
+.antigravity-cache/
+
+.cursor/
+.cursorrules.local
+
+.claude/
+.claude-local/
+
+
+# =========================================================
+# IDEs / EDITORS
+# =========================================================
+
+.idea/
+
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.user
+*.userosscache
+*.sln.docstates
+
+*.iml
+
+# Vim
+*.swp
+*.swo
+*.swn
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# VS Code local history
+.history/
+
+
+# =========================================================
+# OPERATING SYSTEM FILES
+# =========================================================
+
+.DS_Store
+.DS_Store?
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+Icon?
+._*
+
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+
+# =========================================================
+# TEMPORARY FILES
+# =========================================================
+
+*.tmp
+*.temp
+*.cache
+*.bak
+*.backup
+*.old
+*.orig
+*.rej
+*.swp
+*~
+
+temp/
+tmp/
+
+
+# =========================================================
+# NODE / JAVASCRIPT RUNTIME
+# =========================================================
+
+.npm/
+.node_repl_history
+.node_modules/
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+*.pid
+*.pid.lock
+
+.pids/
+
+
+# =========================================================
+# TYPESCRIPT
+# =========================================================
+
+*.tsbuildinfo
+
+
+# =========================================================
+# PYTHON / AI SERVICE
+# =========================================================
+
+__pycache__/
+**/__pycache__/
+
+*.py[cod]
+*$py.class
+
+.python-version
+
+.venv/
+venv/
+env/
+ENV/
+
+pip-wheel-metadata/
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+htmlcov/
+
+.pyre/
+.pytype/
+
+.python_history
+
+
+# =========================================================
+# PYTHON PACKAGING
+# =========================================================
+
+build/
+dist/
+*.egg-info/
+.eggs/
+
+MANIFEST
+
+
+# =========================================================
+# DOCKER / LOCAL DEVELOPMENT
+# =========================================================
+
+docker-compose.override.yml
+docker-compose.local.yml
+
+.docker/
+
+# Local Docker volumes
+docker-data/
+docker-volumes/
+
+
+# =========================================================
+# TEST RESULTS
+# =========================================================
+
+coverage/
+.nyc_output/
+
+test-results/
+test-results/**
+playwright-report/
+blob-report/
+
+junit.xml
+
+
+# =========================================================
+# PLAYWRIGHT / CYPRESS
+# =========================================================
+
+/playwright/.cache/
+
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+
+
+# =========================================================
+# API / GENERATED CODE
+# =========================================================
+
+generated-api/
+generated-client/
+
+.openapi/
+.swagger/
+
+
+# =========================================================
+# REPORT / DOCUMENT GENERATION CACHE
+# =========================================================
+
+report-cache/
+report-temp/
+report-output/
+
+pdf-cache/
+pdf-temp/
+
+
+# =========================================================
+# BACKGROUND JOBS
+# =========================================================
+
+server/jobs/runtime/
+server/jobs/tmp/
+server/workers/tmp/
+
+queue-data/
+job-data/
+
+
+# =========================================================
+# FILE STORAGE
+# =========================================================
+
+storage/private/
+storage/tmp/
+storage/cache/
+
+media/
+private-files/
+protected-files/
+
+
+# =========================================================
+# LOCAL CERTIFICATES
+# =========================================================
+
+certs/
+certificates/
+
+!certs/README.md
+!certificates/README.md
+
+
+# =========================================================
+# LOCAL API KEYS / TOKENS
+# =========================================================
+
+*.token
+*.tokens
+*.secret
+*.secrets
+
+api-key*
+apikey*
+token*
+secret*
+
+# Allow documentation examples
+!docs/**/api-key-example*
+!docs/**/token-example*
+!docs/**/secret-example*
+
+
+# =========================================================
+# AUTH / SESSION FILES
+# =========================================================
+
+sessions/
+session-data/
+auth-data/
+auth-tokens/
+
+*.session
+
+
+# =========================================================
+# LOCAL CONFIGURATION
+# =========================================================
+
+*.local.json
+*.local.yaml
+*.local.yml
+*.local.toml
+
+config.local.*
+settings.local.*
+
+
+# =========================================================
+# BACKUP / EXPORT FILES
+# =========================================================
+
+*.export
+*.backup
+*.bak
+*.old
+
+backup/
+backups/
+exports/
+local-exports/
+
+
+# =========================================================
+# OS / PACKAGE MANAGER LOCK TEMP FILES
+# =========================================================
+
+.npmrc.local
+.yarnrc.local
+
+
+# =========================================================
+# GENERATED DOCUMENTATION
+# =========================================================
+
+docs/generated/
+docs/build/
+
+
+# =========================================================
+# MONITORING / PROFILING OUTPUT
+# =========================================================
+
+.prof/
+.profraw
+*.prof
+*.cpuprofile
+
+
+# =========================================================
+# LOCAL DEVELOPMENT CERTIFICATES
+# =========================================================
+
+mkcert/
+.local-cert/
+.local-certs/
+
+
+# =========================================================
+# SERVER RUNTIME
+# =========================================================
+
+runtime/
+runtime-data/
+server/runtime/
+server/runtime-data/
+
+
+# =========================================================
+# SECURITY SCANNER OUTPUT
+# =========================================================
+
+security-scans/
+security-reports/
+vulnerability-reports/
+
+*.sarif
+*.trivy
+*.scan
+
+
+# =========================================================
+# SYSTEM MONITORING OUTPUT
+# =========================================================
+
+monitoring-output/
+metrics-output/
+
+
+# =========================================================
+# LOCAL AI EXPERIMENTS
+# =========================================================
+
+experiments/output/
+experiments/results/
+experiments/checkpoints/
+experiments/cache/
+
+
+# =========================================================
+# JUPYTER / NOTEBOOK GENERATED FILES
+# =========================================================
+
+.ipynb_checkpoints/
+
+
+# =========================================================
+# MAC / WINDOWS DEVELOPMENT FILES
+# =========================================================
+
+.AppleDouble
+.LSOverride
+
+$RECYCLE.BIN/
+System Volume Information/
+
+
+# =========================================================
+# GENERATED ARCHIVE FILES
+# =========================================================
+
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+# Keep source/documentation archives if intentionally committed
+!docs/**/*.zip
+
+
+# =========================================================
+# LOCAL VERCEL FILES
+# =========================================================
+
+.vercel/
+
+
+# =========================================================
+# LOCAL NETLIFY FILES
+# =========================================================
+
+.netlify/
+
+
+# =========================================================
+# LOCAL ENVIRONMENT / TOOL STATE
+# =========================================================
+
+.local/
+.local-state/
+.local-cache/
+
+
+# =========================================================
+# IMPORTANT:
+# NEVER IGNORE SOURCE CODE, CONFIGURATION TEMPLATES,
+# PACKAGE LOCKFILES, OR DOCUMENTATION.
+#
+# These SHOULD remain tracked:
+#
+# package.json
+# package-lock.json
+# npm-shrinkwrap.json
+# yarn.lock
+# pnpm-lock.yaml
+# vite.config.*
+# tsconfig.*
+# eslint.config.*
+# README.md
+# .env.example
+# database schemas
+# migrations
+# source code
+# documentation
+# =========================================================
