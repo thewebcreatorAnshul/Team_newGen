@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { 
   ShieldAlert, ShieldCheck, AlertTriangle, Info, Calendar, 
   Settings, Key, Filter, CheckCircle, RefreshCw, BarChart2, Server, Eye, FileText, ChevronRight 
 } from 'lucide-react';
+import { securityService } from '../services/apiServices';
 
-export default function SecurityAuditor({ config }) {
+export default function SecurityAuditor({ config, isDemoMode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const path = location.pathname;
@@ -72,73 +73,26 @@ export default function SecurityAuditor({ config }) {
   ];
 
   // 2. Findings catalog (CVSS-like metadata structure)
-  const findings = [
-    {
-      id: 'SEC-001',
-      severity: 'CRITICAL',
-      score: 9.8,
-      title: 'Vulnerable MODP Diffie-Hellman Group',
-      desc: 'The testbed is configured with DH Group 5 (1536-bit), which is vulnerable to logjam cryptanalytic attacks.',
-      affectedConfig: `DH Group: Group ${config.dhGroup}`,
-      evidence: 'Phase 1 KE exchange matches MODP-1536 algorithms.',
-      risk: 'Attackers can intercept and decrypt session key agreements.',
-      recommendation: 'Update DH exchange configuration to Group 19 (ECDH-256) or Group 20.',
-      references: 'NIST SP 800-77 Section 4.1, CVE-2015-4000',
-      status: 'Open'
-    },
-    {
-      id: 'SEC-002',
-      severity: 'HIGH',
-      score: 8.4,
-      title: 'Disabled Perfect Forward Secrecy (PFS)',
-      desc: 'Perfect Forward Secrecy is disabled. Phase 2 session keys reuse Phase 1 keying materials.',
-      affectedConfig: 'PFS: Disabled',
-      evidence: 'Phase 2 CREATE_CHILD_SA exchange lacks KE payload.',
-      risk: 'Compromise of the long-term master private key exposes all past captured VPN sessions.',
-      recommendation: 'Enable PFS in the IPsec tunnel parameters.',
-      references: 'RFC 7296 Section 1.3, NIST SP 800-77',
-      status: 'Open'
-    },
-    {
-      id: 'SEC-003',
-      severity: 'MEDIUM',
-      score: 6.2,
-      title: 'Extended Security Association Lifetime',
-      desc: 'SA lifetime exceeds standard 8-hour limits, exposing keys to extended collection loops.',
-      affectedConfig: `Lifetime: ${config.lifetime}s`,
-      evidence: 'Rotator interval matches legacy timeouts.',
-      risk: 'Longer key lifetimes increase brute-force attack parameters.',
-      recommendation: 'Restrict SA lifetime configuration to 28800 seconds.',
-      references: 'RFC 8221 baseline standards',
-      status: 'Open'
-    },
-    {
-      id: 'SEC-004',
-      severity: 'LOW',
-      score: 3.1,
-      title: 'Side-Channel Traffic Profile Leakage',
-      desc: 'Tunnel packet size distributions leak the classification of application traffic.',
-      affectedConfig: 'Obfuscation padding: Disabled',
-      evidence: 'LSTM classifier predicted VoIP payloads with 94.5% confidence.',
-      risk: 'Eavesdroppers can infer user behaviors (e.g. active voice calling).',
-      recommendation: 'Apply ESP padding structures to mask packet lengths.',
-      references: 'RFC 4303 Section 2.7',
-      status: 'Open'
-    },
-    {
-      id: 'SEC-005',
-      severity: 'INFO',
-      score: 1.2,
-      title: 'IPv6 Addressing Stack Configured',
-      desc: 'The testbed is configured with IPv6 support.',
-      affectedConfig: `Addressing: ${config.ipVersion}`,
-      evidence: 'Trace logs show IPv6 network namespaces.',
-      risk: 'None. Recommended for next-gen compatibility.',
-      recommendation: 'Maintain IPv6 addressing configurations.',
-      references: 'RFC 8221, RFC 4301',
-      status: 'Resolved'
-    }
-  ];
+  const [findings, setFindings] = useState([]);
+
+  useEffect(() => {
+    securityService.getSecurityFindings(isDemoMode).then(data => {
+      const mapped = data.map((f, i) => ({
+        id: f.id || `SEC-00${i+1}`,
+        severity: f.severity.toUpperCase(),
+        score: f.severity === 'Critical' ? 9.8 : f.severity === 'High' ? 8.4 : 5.0,
+        title: f.title,
+        desc: f.desc,
+        affectedConfig: f.affectedConfig,
+        evidence: 'Audit parameters validation failure',
+        risk: 'Vulnerabilities allow eavesdropping or tampering under precomputation workloads.',
+        recommendation: f.recommendation,
+        references: 'NIST SP 800-77 Rev 1',
+        status: 'Open'
+      }));
+      setFindings(mapped);
+    });
+  }, [isDemoMode]);
 
   const getSeverityColor = (sev) => {
     switch(sev.toUpperCase()) {

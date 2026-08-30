@@ -5,6 +5,7 @@ import {
   ShieldAlert, User, Server, Tag, Play, Info, Activity, Sliders, Network, Cpu 
 } from 'lucide-react';
 import Dialog from '../../components/common/Dialog';
+import { projectsService } from '../../services/apiServices';
 
 export default function Projects({ isDemoMode }) {
   const { projectId } = useParams();
@@ -12,69 +13,9 @@ export default function Projects({ isDemoMode }) {
   const [projects, setProjects] = useState([]);
 
   useEffect(() => {
-    if (!isDemoMode) {
-      setProjects([]);
-    } else {
-      setProjects([
-        {
-          id: 'proj-1',
-          name: 'Production Gateway Security Audit',
-          desc: 'Active verification audit for corporate primary IPSec gateway.',
-          owner: 'Operator Alpha',
-          environment: 'Staging Lab',
-          tags: ['Compliance', 'IKEv2', 'NIST'],
-          ipVersion: 'IPv4',
-          objective: 'NIST SP 800-77 Rev 1 baseline cryptographic audit checks.',
-          status: 'Active',
-          created: '2026-08-25',
-          securityScore: 87,
-          testbeds: 3,
-          captures: 5,
-          packets: '32,450',
-          findings: 4,
-          reports: 2,
-          aiConfidence: '97.8%'
-        },
-        {
-          id: 'proj-2',
-          name: 'Cloud IPsec Tunnel Benchmark',
-          desc: 'Validation and latency benchmark sweep for multi-cloud staging.',
-          owner: 'Auditor Beta',
-          environment: 'Development Lab',
-          tags: ['Benchmark', 'Dual-Stack', 'AES-GCM'],
-          ipVersion: 'Dual Stack',
-          objective: 'Verify key exchange speed differences across MODP vs ECDH groups.',
-          status: 'Completed',
-          created: '2026-08-29',
-          securityScore: 94,
-          testbeds: 1,
-          captures: 3,
-          packets: '14,200',
-          findings: 1,
-          reports: 1,
-          aiConfidence: '98.5%'
-        },
-        {
-          id: 'proj-3',
-          name: 'Legacy Branch VPN Ingestion check',
-          desc: 'Determine timing obfuscation efficiency of legacy branches.',
-          owner: 'Operator Alpha',
-          environment: 'Laboratory 1',
-          tags: ['Legacy', 'Transport-Mode'],
-          ipVersion: 'IPv4',
-          objective: 'Analyze sequence vulnerabilities in Transport modes.',
-          status: 'Draft',
-          created: '2026-08-30',
-          securityScore: 68,
-          testbeds: 1,
-          captures: 2,
-          packets: '4,200',
-          findings: 2,
-          reports: 0,
-          aiConfidence: '94.2%'
-        }
-      ]);
-    }
+    projectsService.getProjects(isDemoMode).then(data => {
+      setProjects(data);
+    });
   }, [isDemoMode]);
 
   const [form, setForm] = useState({
@@ -87,30 +28,16 @@ export default function Projects({ isDemoMode }) {
     objective: 'NIST Compliance checks'
   });
 
-  const handleCreate = (e) => {
+  const handleCreate = async (e) => {
     e.preventDefault();
-    const newProj = {
-      id: `proj-${projects.length + 1}`,
-      name: form.name,
-      desc: form.desc,
-      owner: form.owner,
-      environment: form.environment,
-      tags: form.tags.split(',').map(t => t.trim()),
-      ipVersion: form.ipVersion,
-      objective: form.objective,
-      status: 'Draft',
-      created: new Date().toISOString().split('T')[0],
-      securityScore: 100,
-      testbeds: 0,
-      captures: 0,
-      packets: '0',
-      findings: 0,
-      reports: 0,
-      aiConfidence: '0%'
-    };
-    setProjects([...projects, newProj]);
-    setIsModalOpen(false);
-    setForm({ name: '', desc: '', environment: 'Laboratory 1', owner: 'Operator Alpha', tags: 'Compliance, Staging', ipVersion: 'IPv4', objective: 'NIST Compliance checks' });
+    try {
+      const newProj = await projectsService.createProject(form, isDemoMode);
+      setProjects([...projects, newProj]);
+      setIsModalOpen(false);
+      setForm({ name: '', desc: '', environment: 'Laboratory 1', owner: 'Operator Alpha', tags: 'Compliance, Staging', ipVersion: 'IPv4', objective: 'NIST Compliance checks' });
+    } catch (err) {
+      console.error('Error creating project:', err);
+    }
   };
 
   const getStatusColor = (status) => {

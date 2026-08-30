@@ -258,34 +258,86 @@ export default function Documentation() {
           )}
 
           {docId === 'architecture' && (
-            <div className="flex flex-col gap-4 leading-relaxed animate-fade-in">
+            <div className="flex flex-col gap-4 leading-relaxed animate-fade-in text-xs">
               <h1 className="text-2xl md:text-3xl font-extrabold text-textPrimary">Platform Architecture</h1>
-              <p className="text-textSecondary">
-                CipherScope maps raw network interfaces, captures trace buffers, and feeds sequence features to neural networks to verify cipher policies and audit threats.
+              <p className="text-textSecondary text-xs">
+                CipherScope uses a strict decoupled multi-tier architecture designed to isolate client-side views from live and simulated backend systems.
               </p>
 
-              {/* SVG Architecture Diagram */}
-              <div className="bg-bgSecondary border border-borderColor rounded-xl p-6 flex flex-col items-center shadow-xl">
-                <span className="text-[10px] text-textSecondary uppercase font-bold tracking-wider mb-4">VPN Capture & Processing Pipeline</span>
-                <svg width="100%" height="160" viewBox="0 0 500 160" className="mx-auto text-textSecondary">
-                  <rect x="10" y="50" width="80" height="60" rx="6" fill="#1f2937" stroke="#374151" />
-                  <text x="50" y="85" textAnchor="middle" fill="#f3f4f6" fontSize="10" fontWeight="bold">VPN Tunnel</text>
+              {/* Comprehensive Tier Layout */}
+              <div className="bg-bgSecondary border border-borderColor rounded-xl p-5 flex flex-col gap-4 shadow-xl">
+                <span className="text-[10px] text-textSecondary uppercase font-bold tracking-wider">Multi-Tier Architecture Diagram</span>
+                <svg width="100%" height="260" viewBox="0 0 600 260" className="mx-auto text-textSecondary">
+                  {/* Client Tier */}
+                  <rect x="10" y="10" width="160" height="240" rx="8" fill="#1f2937" stroke="#6366f1" strokeWidth="1.5" />
+                  <text x="90" y="30" textAnchor="middle" fill="#a5b4fc" fontSize="10" fontWeight="bold">CLIENT TIER (React SPA)</text>
                   
-                  <line x1="90" y1="80" x2="135" y2="80" stroke="#6366f1" strokeWidth="2" strokeDasharray="4 4" />
-                  
-                  <rect x="140" y="50" width="80" height="60" rx="6" fill="#1f2937" stroke="#374151" />
-                  <text x="180" y="85" textAnchor="middle" fill="#f3f4f6" fontSize="10" fontWeight="bold">PCAP Capture</text>
+                  <rect x="25" y="55" width="130" height="35" rx="4" fill="#111827" stroke="#374151" />
+                  <text x="90" y="75" textAnchor="middle" fill="#9ca3af" fontSize="9">Dashboard UI Pages</text>
 
-                  <line x1="220" y1="80" x2="265" y2="80" stroke="#6366f1" strokeWidth="2" />
-                  
-                  <rect x="270" y="50" width="90" height="60" rx="6" fill="#1f2937" stroke="#6366f1" />
-                  <text x="315" y="85" textAnchor="middle" fill="#a5b4fc" fontSize="10" fontWeight="bold">AI Engine</text>
+                  <rect x="25" y="105" width="130" height="35" rx="4" fill="#111827" stroke="#374151" />
+                  <text x="90" y="125" textAnchor="middle" fill="#9ca3af" fontSize="9">Local State & Context</text>
 
-                  <line x1="360" y1="80" x2="405" y2="80" stroke="#6366f1" strokeWidth="2" />
+                  <rect x="25" y="155" width="130" height="35" rx="4" fill="#312e81" stroke="#4f46e5" />
+                  <text x="90" y="175" textAnchor="middle" fill="#c7d2fe" fontSize="9" fontWeight="bold">apiServices.js Client</text>
                   
-                  <rect x="410" y="50" width="80" height="60" rx="6" fill="#1f2937" stroke="#374151" />
-                  <text x="450" y="85" textAnchor="middle" fill="#f3f4f6" fontSize="10" fontWeight="bold">Report</text>
+                  <rect x="25" y="205" width="130" height="35" rx="4" fill="#111827" stroke="#374151" />
+                  <text x="90" y="225" textAnchor="middle" fill="#9ca3af" fontSize="9">Demo Mode Seed Store</text>
+
+                  {/* Flow Arrow Client to Server */}
+                  <line x1="170" y1="130" x2="215" y2="130" stroke="#818cf8" strokeWidth="2" markerEnd="url(#arrow)" />
+
+                  {/* Server Tier */}
+                  <rect x="220" y="10" width="180" height="240" rx="8" fill="#1f2937" stroke="#10b981" strokeWidth="1.5" />
+                  <text x="310" y="30" textAnchor="middle" fill="#34d399" fontSize="10" fontWeight="bold">SERVER TIER (Node/Express)</text>
+
+                  <rect x="235" y="55" width="150" height="35" rx="4" fill="#111827" stroke="#374151" />
+                  <text x="310" y="75" textAnchor="middle" fill="#9ca3af" fontSize="9">API Router (/api/v1)</text>
+
+                  <rect x="235" y="105" width="150" height="35" rx="4" fill="#111827" stroke="#374151" />
+                  <text x="310" y="125" textAnchor="middle" fill="#9ca3af" fontSize="8">Authentication Middleware</text>
+
+                  <rect x="235" y="155" width="150" height="35" rx="4" fill="#064e3b" stroke="#059669" />
+                  <text x="310" y="175" textAnchor="middle" fill="#a7f3d0" fontSize="9" fontWeight="bold">Service Layer Logic</text>
+
+                  <rect x="235" y="205" width="150" height="35" rx="4" fill="#111827" stroke="#374151" />
+                  <text x="310" y="225" textAnchor="middle" fill="#9ca3af" fontSize="9">Repository Adapters</text>
+
+                  {/* Flow Arrow Server to Database */}
+                  <line x1="400" y1="130" x2="445" y2="130" stroke="#34d399" strokeWidth="2" markerEnd="url(#arrow)" />
+
+                  {/* Database / Job Tier */}
+                  <rect x="450" y="10" width="140" height="240" rx="8" fill="#1f2937" stroke="#f59e0b" strokeWidth="1.5" />
+                  <text x="520" y="30" textAnchor="middle" fill="#fbbf24" fontSize="10" fontWeight="bold">STORAGE & JOBS</text>
+
+                  <rect x="460" y="55" width="120" height="40" rx="4" fill="#451a03" stroke="#b45309" />
+                  <text x="520" y="75" textAnchor="middle" fill="#fde68a" fontSize="8" fontWeight="bold">Relational Store</text>
+                  <text x="520" y="85" textAnchor="middle" fill="#fde68a" fontSize="7">(database.js)</text>
+
+                  <rect x="460" y="115" width="120" height="40" rx="4" fill="#111827" stroke="#374151" />
+                  <text x="520" y="135" textAnchor="middle" fill="#9ca3af" fontSize="8">PCAP Storage</text>
+
+                  <rect x="460" y="175" width="120" height="45" rx="4" fill="#111827" stroke="#374151" />
+                  <text x="520" y="195" textAnchor="middle" fill="#9ca3af" fontSize="8">Background Workers</text>
+                  <text x="520" y="205" textAnchor="middle" fill="#9ca3af" fontSize="7">(Job queue)</text>
+
+                  {/* Arrow definition */}
+                  <defs>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 0 L 10 5 L 0 10 z" fill="#818cf8" />
+                    </marker>
+                  </defs>
                 </svg>
+              </div>
+
+              <div className="flex flex-col gap-3 font-mono text-[10px]">
+                <h3 className="font-bold text-xs text-textPrimary uppercase">Data Pipeline Operations</h3>
+                <ol className="list-decimal pl-5 flex flex-col gap-2">
+                  <li><strong>Client Queries:</strong> React views load indices by querying the unified `apiServices.js` wrapper.</li>
+                  <li><strong>Environment Separation:</strong> If `isDemoMode` is enabled, the client routes to internal seeded models immediately without network roundtrips.</li>
+                  <li><strong>Controller Dispatch:</strong> Live requests pass auth headers (`x-user-id`, `x-org-id`) to the API middleware to enforce strict RBAC checks before executing repositories.</li>
+                  <li><strong>Relational DB Storage:</strong> All structures are updated inside relational modules with project isolation.</li>
+                </ol>
               </div>
             </div>
           )}

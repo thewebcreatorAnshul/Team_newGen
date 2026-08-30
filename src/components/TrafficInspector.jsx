@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { 
   Network, Search, Play, Pause, Square, Trash2, Download, Eye, Cpu, 
@@ -6,8 +6,9 @@ import {
 } from 'lucide-react';
 import Dialog from './common/Dialog';
 import EmptyState from './common/EmptyState';
+import { capturesService } from '../services/apiServices';
 
-export default function TrafficInspector({ packets, onClearPackets }) {
+export default function TrafficInspector({ packets, onClearPackets, isDemoMode }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
@@ -17,36 +18,27 @@ export default function TrafficInspector({ packets, onClearPackets }) {
   const [form, setForm] = useState({ filename: '', testbed: 'tb-9f8c' });
 
   // Main capture buffer files datasets
-  const [captures, setCaptures] = useState([
-    {
-      id: 'cap-9f8',
-      filename: 'IPsec_Audit_Trace_1.pcap',
-      testbedId: 'tb-9f8c',
-      testbedName: 'Primary Gateway Audit Scope',
-      protocol: 'ESP / IKEv2',
-      packets: 34,
-      size: '42 KB',
-      duration: '3.5s',
-      status: 'Captured',
-      created: '2026-08-29 23:25',
-      aiAccuracy: '97.8%',
-      securityGrade: 'A-'
-    },
-    {
-      id: 'cap-4a7',
-      filename: 'Legacy_Branch_Handshake.pcap',
-      testbedId: 'tb-4a7b',
-      testbedName: 'Legacy Branch Connection',
-      protocol: 'ESP / IKEv1',
-      packets: 34,
-      size: '38 KB',
-      duration: '4.2s',
-      status: 'Captured',
-      created: '2026-08-29 11:25',
-      aiAccuracy: '95.2%',
-      securityGrade: 'C+'
-    }
-  ]);
+  const [captures, setCaptures] = useState([]);
+
+  useEffect(() => {
+    capturesService.getCaptures(isDemoMode).then(data => {
+      const mapped = data.map(c => ({
+        id: c.id,
+        filename: c.filename,
+        testbedId: c.testbedId || 'tb-1',
+        testbedName: c.testbed || 'Corporate Main Gateway',
+        protocol: c.protocol === 'ESP' ? 'ESP / IKEv2' : c.protocol,
+        packets: c.packets,
+        size: c.size,
+        duration: `${c.duration}s`,
+        status: c.status,
+        created: c.created || '2026-08-30 00:00',
+        aiAccuracy: c.aiConfidence || '97.8%',
+        securityGrade: c.securityStatus || 'A-'
+      }));
+      setCaptures(mapped);
+    });
+  }, [isDemoMode]);
 
   const handleUploadPcap = (e) => {
     e.preventDefault();

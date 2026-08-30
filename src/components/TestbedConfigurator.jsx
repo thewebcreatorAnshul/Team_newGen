@@ -1,77 +1,53 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Sliders, Plus, Play, Square, Copy, Edit, Trash2, Eye, Download, 
   Settings, CheckCircle, AlertTriangle, Shield, Radio, Terminal, Database, Server, ArrowRight 
 } from 'lucide-react';
 import Dialog from './common/Dialog';
+import { testbedsService } from '../services/apiServices';
 
-export default function TestbedConfigurator({ config, setConfig, onAddPackets }) {
+export default function TestbedConfigurator({ config, setConfig, onAddPackets, isDemoMode }) {
   const [view, setView] = useState('list'); // list, wizard, edit
   const [activeStep, setActiveStep] = useState(1);
   const [selectedTestbed, setSelectedTestbed] = useState(null);
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [testbeds, setTestbeds] = useState([]);
 
-  // Default testbed datasets
-  const [testbeds, setTestbeds] = useState([
-    {
-      id: 'tb-9f8c',
-      name: 'Primary Gateway Audit Scope',
-      desc: 'NIST compliance testbed mapping staging office connections.',
-      environment: 'Staging Lab',
-      ipStack: 'IPv4',
-      srcGateway: '192.168.1.1',
-      destGateway: '10.0.0.1',
-      srcSubnet: '192.168.10.0/24',
-      destSubnet: '10.10.10.0/24',
-      natMapping: '203.0.113.50',
-      ipsecEnabled: true,
-      mode: 'Tunnel',
-      protocol: 'ESP',
-      encryption: 'AES-256-GCM',
-      authentication: 'HMAC-SHA256',
-      ikeVersion: 'IKEv2',
-      dhGroup: 19,
-      pfsEnabled: true,
-      pfsGroup: 19,
-      lifetime: 28800,
-      rekeyInterval: 3600,
-      replayWindow: 64,
-      antiReplay: true,
-      dpd: true,
-      trafficProfile: 'WhatsApp',
-      status: 'Stopped',
-      created: '2026-08-28 14:32:00'
-    },
-    {
-      id: 'tb-4a7b',
-      name: 'Legacy Branch Connection',
-      desc: 'Audit configuration testing older hash ciphers.',
-      environment: 'Development Lab',
-      ipStack: 'Dual Stack',
-      srcGateway: '192.168.2.1',
-      destGateway: '192.168.5.1',
-      srcSubnet: '192.168.20.0/24',
-      destSubnet: '192.168.50.0/24',
-      natMapping: 'None',
-      ipsecEnabled: true,
-      mode: 'Transport',
-      protocol: 'ESP',
-      encryption: 'AES-128-CBC',
-      authentication: 'HMAC-SHA256',
-      ikeVersion: 'IKEv1',
-      dhGroup: 5,
-      pfsEnabled: false,
-      pfsGroup: 5,
-      lifetime: 86400,
-      rekeyInterval: 7200,
-      replayWindow: 32,
-      antiReplay: false,
-      dpd: false,
-      trafficProfile: 'ICMP',
-      status: 'Running',
-      created: '2026-08-29 11:20:00'
-    }
-  ]);
+  useEffect(() => {
+    testbedsService.getTestbeds(isDemoMode).then(data => {
+      // Map properties for UI consistency
+      const mapped = data.map(t => ({
+        id: t.id,
+        name: t.name,
+        desc: t.desc,
+        environment: t.environment,
+        ipStack: t.ipVersion,
+        srcGateway: '192.168.1.1',
+        destGateway: '10.0.0.1',
+        srcSubnet: '192.168.10.0/24',
+        destSubnet: '10.10.10.0/24',
+        natMapping: '203.0.113.50',
+        ipsecEnabled: true,
+        mode: t.config.mode,
+        protocol: t.config.protocol,
+        encryption: t.config.encryption,
+        authentication: t.config.authentication === 'AEAD' ? 'HMAC-SHA256' : t.config.authentication,
+        ikeVersion: t.config.ikeVersion,
+        dhGroup: t.config.dhGroup,
+        pfsEnabled: t.config.pfs,
+        pfsGroup: t.config.dhGroup,
+        lifetime: t.config.lifetime,
+        rekeyInterval: 3600,
+        replayWindow: 64,
+        antiReplay: t.config.replayProtection,
+        dpd: true,
+        trafficProfile: 'WhatsApp',
+        status: t.isActive ? 'Running' : 'Stopped',
+        created: '2026-08-28 14:32:00'
+      }));
+      setTestbeds(mapped);
+    });
+  }, [isDemoMode]);
 
   // Wizard form state
   const [form, setForm] = useState({

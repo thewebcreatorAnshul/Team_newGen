@@ -8,6 +8,7 @@ import {
 import Dialog from './common/Dialog';
 import Toast from './common/Toast';
 import { transformAssessmentToReport } from '../services/reportTransformer';
+import { reportsService } from '../services/apiServices';
 
 export default function ReportGenerator({ config, isDemoMode }) {
   const location = useLocation();
@@ -30,34 +31,13 @@ export default function ReportGenerator({ config, isDemoMode }) {
   };
 
   // Coherent Demo Reports dataset
-  const [reports, setReports] = useState([
-    {
-      id: 'rep-1',
-      title: 'Gateway Cryptographic Audit Report',
-      type: 'Technical',
-      project: 'Production Gateway Security Audit',
-      testbed: 'Corporate Main Gateway',
-      capture: 'gateway_ingress_voip.pcap',
-      riskScore: 87,
-      riskLevel: 'Medium',
-      created: '2026-08-29',
-      status: 'Completed',
-      version: 1
-    },
-    {
-      id: 'rep-2',
-      title: 'Cloud Tunnel Vulnerability Assessment',
-      type: 'Executive',
-      project: 'Cloud IPsec Tunnel Benchmark',
-      testbed: 'Cloud Multi-Tunnel',
-      capture: 'cloud_gcm_aes256.pcap',
-      riskScore: 94,
-      riskLevel: 'Low',
-      created: '2026-08-30',
-      status: 'Completed',
-      version: 1
-    }
-  ]);
+  const [reports, setReports] = useState([]);
+
+  useEffect(() => {
+    reportsService.getReports(isDemoMode).then(data => {
+      setReports(data);
+    });
+  }, [isDemoMode]);
 
   // Demo Project / Testbeds / Captures dictionaries
   const projects = [
