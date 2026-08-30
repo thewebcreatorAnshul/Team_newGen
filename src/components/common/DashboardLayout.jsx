@@ -1,14 +1,31 @@
 import React, { useState, useEffect } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TopNav from './TopNav';
-import { Search, ShieldAlert, Cpu, Network, FileText, X } from 'lucide-react';
+import { Search, ShieldAlert, Cpu, Network, FileText, X, ArrowRight, Play } from 'lucide-react';
 
 export default function DashboardLayout({ stats, isDemoMode, onToggleDemoMode, userRole, setUserRole }) {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [commandSearch, setCommandSearch] = useState('');
+  const [isTourDismissed, setIsTourDismissed] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Workflow steps index maps
+  const steps = [
+    { path: '/dashboard/overview', step: 1, label: 'Operations Overview', desc: 'Observe active VPN tunnels statistics, alerts, and live system log updates.', next: '/dashboard/projects', nextLabel: 'Create Project' },
+    { path: '/dashboard/projects', step: 2, label: 'Create Workspace Project', desc: 'Create a compliance research space to segment VPN simulation configurations.', next: '/dashboard/testbeds', nextLabel: 'Setup VPN Testbed' },
+    { path: '/dashboard/testbeds', step: 3, label: 'Configure VPN & IPsec parameters', desc: 'Tune encapsulation modes, DH groups, perfect forward secrecy (PFS), and key lifetimes.', next: '/dashboard/captures', nextLabel: 'Ingest PCAP Trace' },
+    { path: '/dashboard/captures', step: 4, label: 'Ingest & Parse PCAP Frames', desc: 'Ingest raw trace packets, extract headers, and review SPI/sequence parameters.', next: '/dashboard/ai-analysis', nextLabel: 'Run AI Classifier' },
+    { path: '/dashboard/ai-analysis', step: 5, label: 'Neural AI Traffic Classification', desc: 'Run Bi-LSTM classifiers to identify timing packet application distributions.', next: '/dashboard/security', nextLabel: 'Compliance Assessment' },
+    { path: '/dashboard/security', step: 6, label: 'Verify NIST Compliance safety', desc: 'Audit configurations and generate Safety Scores against NIST SP 800-77 standards.', next: '/dashboard/threat-matrix', nextLabel: 'Crosscheck Threats' },
+    { path: '/dashboard/threat-matrix', step: 7, label: 'Analyze MITRE Threat Matrix', desc: 'Cross-check key-downgrade and side-channel vulnerability mitigation rules.', next: '/dashboard/reports', nextLabel: 'Compile Audit Report' },
+    { path: '/dashboard/reports', step: 8, label: 'Generate & Export Reports', desc: 'Compile executive profiles and technical appendix reports with version control.', next: '/dashboard/settings', nextLabel: 'Operator Settings' },
+    { path: '/dashboard/settings', step: 9, label: 'Operator Security controls', desc: 'Generate REST API keys and configure multi-factor authenticator app controls.', next: '', nextLabel: '' }
+  ];
+
+  const currentStep = steps.find(s => location.pathname.startsWith(s.path)) || steps[0];
 
   // Handle Ctrl+K shortcut key to open command palette
   useEffect(() => {
@@ -65,8 +82,41 @@ export default function DashboardLayout({ stats, isDemoMode, onToggleDemoMode, u
           setUserRole={setUserRole}
         />
         
+        {/* Collapsible Guided Workflow Assistant Banner */}
+        {!isTourDismissed && (
+          <div className="mt-16 bg-bgSecondary border-b border-borderColor px-6 py-3.5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 transition-all animate-fade-in z-20">
+            <div className="flex flex-col gap-1 max-w-xl">
+              <div className="flex items-center gap-2">
+                <span className="bg-accentColor/10 text-accentColor border border-accentColor/30 rounded px-2 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider">
+                  Step {currentStep.step} of 9: Demonstration Tour
+                </span>
+                <span className="text-xs font-bold text-textPrimary">{currentStep.label}</span>
+              </div>
+              <p className="text-[11px] text-textSecondary leading-normal">{currentStep.desc}</p>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <button 
+                onClick={() => setIsTourDismissed(true)}
+                className="text-[10px] text-textSecondary hover:text-textPrimary transition-all bg-transparent border-none cursor-pointer"
+              >
+                Hide Tour Guide
+              </button>
+              {currentStep.next && (
+                <Link 
+                  to={currentStep.next}
+                  className="flex items-center gap-1.5 py-1.5 px-3.5 bg-accentColor text-white text-[11px] font-bold rounded-lg hover:bg-violet-600 transition-all border-none cursor-pointer shadow-[0_0_8px_rgba(99,102,241,0.2)] text-center no-underline"
+                >
+                  <span>{currentStep.nextLabel}</span>
+                  <ArrowRight size={12} />
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+        
         {/* Scrollable page body */}
-        <main className="flex-1 mt-16 pb-16 overflow-y-auto">
+        <main className={`flex-1 ${isTourDismissed ? 'mt-16' : 'mt-0'} pb-16 overflow-y-auto`}>
           <Outlet />
         </main>
       </div>
