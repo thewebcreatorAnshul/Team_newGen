@@ -62,3 +62,11 @@ server/data/*.json
 .eslintcache
 .gemini/
 .antigravity/
+
+# Large Datasets, Model Binaries, and Generated Reports
+datasets/*
+!datasets/README.md
+models/*
+!models/README.md
+reports/*
+!reports/README.md
