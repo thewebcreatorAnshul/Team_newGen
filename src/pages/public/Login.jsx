@@ -1,15 +1,26 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Shield, Key, Mail, ArrowRight } from 'lucide-react';
+import { authService } from '../../services/apiServices';
 
 export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
+  const [errorMsg, setErrorMsg] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    // In a real app we'd authenticate, here we simulate authentication and redirect to overview
-    navigate('/dashboard/overview');
+    setErrorMsg('');
+    setLoading(true);
+    try {
+      await authService.login(form.email, form.password);
+      navigate('/dashboard/overview');
+    } catch (err) {
+      setErrorMsg(err.message || 'Authentication decrypt failed.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -24,6 +35,12 @@ export default function Login() {
         <h2 className="font-extrabold text-lg text-textPrimary mb-1">Access CipherScope</h2>
         <p className="text-xs text-textSecondary mb-6">Enter secure operator credentials to sign in.</p>
 
+        {errorMsg && (
+          <div className="mb-4 p-2.5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg text-[11px] leading-relaxed">
+            {errorMsg}
+          </div>
+        )}
+
         <form onSubmit={handleLogin} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <label className="text-[10px] font-bold text-textSecondary uppercase tracking-wider flex items-center gap-1">
@@ -37,6 +54,7 @@ export default function Login() {
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               required
+              disabled={loading}
             />
           </div>
 
@@ -52,15 +70,17 @@ export default function Login() {
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               required
+              disabled={loading}
             />
           </div>
 
           <button 
             type="submit" 
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-xs font-bold bg-accentColor text-white hover:bg-violet-600 transition-all cursor-pointer border-none shadow-[0_0_12px_rgba(99,102,241,0.2)] mt-2"
+            disabled={loading}
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-xs font-bold bg-accentColor text-white hover:bg-violet-600 transition-all cursor-pointer border-none shadow-[0_0_12px_rgba(99,102,241,0.2)] mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <span>Decrypt Credentials</span>
-            <ArrowRight size={13} />
+            <span>{loading ? 'Authenticating...' : 'Decrypt Credentials'}</span>
+            {!loading && <ArrowRight size={13} />}
           </button>
         </form>
 

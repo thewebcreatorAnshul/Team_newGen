@@ -382,3 +382,59 @@ export const modelsService = {
     ];
   }
 };
+
+// ==========================================
+// 7. AUTHENTICATION SERVICE
+// ==========================================
+export const authService = {
+  async login(email, password) {
+    try {
+      const response = await apiFetch('/api/v1/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password })
+      });
+      if (response && response.token) {
+        localStorage.setItem('cs_token', response.token);
+        localStorage.setItem('cs_user_id', response.user.id);
+        localStorage.setItem('cs_org_id', response.user.orgId);
+        localStorage.setItem('cs_role', response.user.role);
+        localStorage.setItem('cs_user_name', response.user.name);
+      }
+      return response;
+    } catch (err) {
+      throw new Error(err.message || 'Login credentials decrypt failed.');
+    }
+  },
+
+  async register(name, email, organization, password) {
+    try {
+      return await apiFetch('/api/v1/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ name, email, organization, password })
+      });
+    } catch (err) {
+      throw new Error(err.message || 'Operator registration failed.');
+    }
+  },
+
+  logout() {
+    localStorage.removeItem('cs_token');
+    localStorage.removeItem('cs_user_id');
+    localStorage.removeItem('cs_org_id');
+    localStorage.removeItem('cs_role');
+    localStorage.removeItem('cs_user_name');
+  },
+
+  isAuthenticated() {
+    return !!localStorage.getItem('cs_token');
+  },
+
+  getCurrentUser() {
+    return {
+      id: localStorage.getItem('cs_user_id'),
+      name: localStorage.getItem('cs_user_name'),
+      role: localStorage.getItem('cs_role') || 'Guest',
+      orgId: localStorage.getItem('cs_org_id')
+    };
+  }
+};
