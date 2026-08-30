@@ -9,11 +9,11 @@
     "desc": "The SA lifetime is configured above recommendations, increasing vulnerability to cryptanalysis key sweeps.",
     "affectedConfig": "lifetime=86400s",
     "recommendation": "Configure SA lifetime parameter limit to 28800 seconds maximum.",
-    "createdAt": "2026-08-30T12:01:37.931Z",
-    "updatedAt": "2026-08-30T12:01:37.931Z"
+    "createdAt": "2026-08-30T12:20:18.771Z",
+    "updatedAt": "2026-08-30T12:20:18.771Z"
   },
   {
-    "id": "find-5tlb",
+    "id": "find-07jw",
     "projectId": "proj-1",
     "orgId": "org-1",
     "testbedId": "tb-2",
@@ -22,11 +22,11 @@
     "desc": "AES-CBC provides encryption but requires a separate hash verification function, leaving it vulnerable to padding oracle attacks if not configured correctly.",
     "affectedConfig": "Encryption Cipher Mode: CBC",
     "recommendation": "Transition to authenticated encryption with associated data (AEAD) ciphers like AES-GCM.",
-    "createdAt": "2026-08-30T12:01:37.934Z",
-    "updatedAt": "2026-08-30T12:01:37.934Z"
+    "createdAt": "2026-08-30T12:20:18.776Z",
+    "updatedAt": "2026-08-30T12:20:18.776Z"
   },
   {
-    "id": "find-klqb",
+    "id": "find-2a57",
     "projectId": "proj-1",
     "orgId": "org-1",
     "testbedId": "tb-2",
@@ -35,11 +35,11 @@
     "desc": "IKEv1 negotiation does not support public key authentication, is susceptible to main/aggressive mode fingerprinting, and lacks modern performance features.",
     "affectedConfig": "Key Exchange Protocol: IKEv1",
     "recommendation": "Upgrade StrongSwan/Libreswan configurations to enforce IKEv2 policies.",
-    "createdAt": "2026-08-30T12:01:37.934Z",
-    "updatedAt": "2026-08-30T12:01:37.934Z"
+    "createdAt": "2026-08-30T12:20:18.776Z",
+    "updatedAt": "2026-08-30T12:20:18.776Z"
   },
   {
-    "id": "find-gkp5",
+    "id": "find-l4zc",
     "projectId": "proj-1",
     "orgId": "org-1",
     "testbedId": "tb-2",
@@ -48,11 +48,11 @@
     "desc": "The key negotiation uses DH Group 2 (under 2048-bit prime size), which is vulnerable to state-sponsored precomputation attacks.",
     "affectedConfig": "IKE DH Proposal: Group 2",
     "recommendation": "Specify DH groups of 14 (2048-bit MODP) or higher, preferably Group 19 (ECDH 256).",
-    "createdAt": "2026-08-30T12:01:37.934Z",
-    "updatedAt": "2026-08-30T12:01:37.934Z"
+    "createdAt": "2026-08-30T12:20:18.776Z",
+    "updatedAt": "2026-08-30T12:20:18.776Z"
   },
   {
-    "id": "find-dl6d",
+    "id": "find-cc1w",
     "projectId": "proj-1",
     "orgId": "org-1",
     "testbedId": "tb-2",
@@ -61,11 +61,11 @@
     "desc": "Keys derived for child SAs reuse parent SA entropy without doing fresh Diffie-Hellman key exchanges. Compromising the master secret compromises all past session keys.",
     "affectedConfig": "ESP SA PFS Parameter: Disabled",
     "recommendation": "Enable PFS within ESP security definitions.",
-    "createdAt": "2026-08-30T12:01:37.935Z",
-    "updatedAt": "2026-08-30T12:01:37.935Z"
+    "createdAt": "2026-08-30T12:20:18.777Z",
+    "updatedAt": "2026-08-30T12:20:18.777Z"
   },
   {
-    "id": "find-u8rd",
+    "id": "find-xn1u",
     "projectId": "proj-1",
     "orgId": "org-1",
     "testbedId": "tb-2",
@@ -74,11 +74,11 @@
     "desc": "The IPSec stack is not validating sequence numbers of decrypted packets, allowing an attacker to capture and re-inject packets to trigger system exploits.",
     "affectedConfig": "ESP SA Replay Protection: Disabled",
     "recommendation": "Set replay protection window sizes to 64 or 128.",
-    "createdAt": "2026-08-30T12:01:37.935Z",
-    "updatedAt": "2026-08-30T12:01:37.935Z"
+    "createdAt": "2026-08-30T12:20:18.777Z",
+    "updatedAt": "2026-08-30T12:20:18.777Z"
   },
   {
-    "id": "find-ojfk",
+    "id": "find-ufrj",
     "projectId": "proj-1",
     "orgId": "org-1",
     "testbedId": "tb-2",
@@ -87,11 +87,11 @@
     "desc": "AES-CBC provides encryption but requires a separate hash verification function, leaving it vulnerable to padding oracle attacks if not configured correctly.",
     "affectedConfig": "Encryption Cipher Mode: CBC",
     "recommendation": "Transition to authenticated encryption with associated data (AEAD) ciphers like AES-GCM.",
-    "createdAt": "2026-08-30T12:01:37.936Z",
-    "updatedAt": "2026-08-30T12:01:37.936Z"
+    "createdAt": "2026-08-30T12:20:18.779Z",
+    "updatedAt": "2026-08-30T12:20:18.779Z"
   },
   {
-    "id": "find-pg8p",
+    "id": "find-97mp",
     "projectId": "proj-1",
     "orgId": "org-1",
     "testbedId": "tb-2",
@@ -100,11 +100,11 @@
     "desc": "IKEv1 negotiation does not support public key authentication, is susceptible to main/aggressive mode fingerprinting, and lacks modern performance features.",
     "affectedConfig": "Key Exchange Protocol: IKEv1",
     "recommendation": "Upgrade StrongSwan/Libreswan configurations to enforce IKEv2 policies.",
-    "createdAt": "2026-08-30T12:01:37.937Z",
-    "updatedAt": "2026-08-30T12:01:37.937Z"
+    "createdAt": "2026-08-30T12:20:18.779Z",
+    "updatedAt": "2026-08-30T12:20:18.779Z"
   },
   {
-    "id": "find-i6lt",
+    "id": "find-hqzs",
     "projectId": "proj-1",
     "orgId": "org-1",
     "testbedId": "tb-2",
@@ -113,11 +113,11 @@
     "desc": "The key negotiation uses DH Group 2 (under 2048-bit prime size), which is vulnerable to state-sponsored precomputation attacks.",
     "affectedConfig": "IKE DH Proposal: Group 2",
     "recommendation": "Specify DH groups of 14 (2048-bit MODP) or higher, preferably Group 19 (ECDH 256).",
-    "createdAt": "2026-08-30T12:01:37.937Z",
-    "updatedAt": "2026-08-30T12:01:37.937Z"
+    "createdAt": "2026-08-30T12:20:18.779Z",
+    "updatedAt": "2026-08-30T12:20:18.779Z"
   },
   {
-    "id": "find-2ud3",
+    "id": "find-z1zm",
     "projectId": "proj-1",
     "orgId": "org-1",
     "testbedId": "tb-2",
@@ -126,11 +126,11 @@
     "desc": "Keys derived for child SAs reuse parent SA entropy without doing fresh Diffie-Hellman key exchanges. Compromising the master secret compromises all past session keys.",
     "affectedConfig": "ESP SA PFS Parameter: Disabled",
     "recommendation": "Enable PFS within ESP security definitions.",
-    "createdAt": "2026-08-30T12:01:37.937Z",
-    "updatedAt": "2026-08-30T12:01:37.937Z"
+    "createdAt": "2026-08-30T12:20:18.780Z",
+    "updatedAt": "2026-08-30T12:20:18.780Z"
   },
   {
-    "id": "find-ier8",
+    "id": "find-2ki4",
     "projectId": "proj-1",
     "orgId": "org-1",
     "testbedId": "tb-2",
@@ -139,7 +139,7 @@
     "desc": "The IPSec stack is not validating sequence numbers of decrypted packets, allowing an attacker to capture and re-inject packets to trigger system exploits.",
     "affectedConfig": "ESP SA Replay Protection: Disabled",
     "recommendation": "Set replay protection window sizes to 64 or 128.",
-    "createdAt": "2026-08-30T12:01:37.937Z",
-    "updatedAt": "2026-08-30T12:01:37.937Z"
+    "createdAt": "2026-08-30T12:20:18.780Z",
+    "updatedAt": "2026-08-30T12:20:18.780Z"
   }
 ]

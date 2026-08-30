@@ -1,20 +1,43 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const DATA_DIR = path.resolve('server/data');
+const READONLY_DATA_DIR = path.resolve('server/data');
+const DATA_DIR = process.env.VERCEL ? '/tmp' : READONLY_DATA_DIR;
 
 class Database {
   getTable(name) {
     const tablePath = path.join(DATA_DIR, `${name}.json`);
+    
+    // Copy existing data to /tmp if running on Vercel
+    if (process.env.VERCEL && !fs.existsSync(tablePath)) {
+      const srcPath = path.join(READONLY_DATA_DIR, `${name}.json`);
+      if (fs.existsSync(srcPath)) {
+        try {
+          fs.writeFileSync(tablePath, fs.readFileSync(srcPath));
+        } catch (e) {
+          console.error(`Failed to copy table ${name}.json to /tmp:`, e);
+        }
+      }
+    }
+
     if (!fs.existsSync(tablePath)) {
       return [];
     }
-    return JSON.parse(fs.readFileSync(tablePath, 'utf8'));
+    try {
+      return JSON.parse(fs.readFileSync(tablePath, 'utf8'));
+    } catch (e) {
+      console.error(`Failed to parse table ${name}:`, e);
+      return [];
+    }
   }
 
   saveTable(name, data) {
     const tablePath = path.join(DATA_DIR, `${name}.json`);
-    fs.writeFileSync(tablePath, JSON.stringify(data, null, 2));
+    try {
+      fs.writeFileSync(tablePath, JSON.stringify(data, null, 2));
+    } catch (e) {
+      console.error(`Failed to save table ${name}:`, e);
+    }
   }
 
   get organizations() { return this.getTable('organizations'); }

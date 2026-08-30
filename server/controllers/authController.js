@@ -35,5 +35,18 @@ export const authController = {
     } catch (err) {
       res.error('INTERNAL_SERVER_ERROR', err.message, 500);
     }
+  },
+
+  async me(req, res) {
+    try {
+      const userId = req.headers['x-user-id'];
+      if (!userId) {
+        return res.error('UNAUTHORIZED', 'No active session key.', 401);
+      }
+      const user = await authService.getCurrentUser(userId);
+      res.success(user);
+    } catch (err) {
+      res.error('UNAUTHORIZED', err.message, 401);
+    }
   }
 };

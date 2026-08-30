@@ -36,45 +36,7 @@ export default function ReportGenerator({ config, isDemoMode }) {
   const [testbeds, setTestbeds] = useState([]);
   const [captures, setCaptures] = useState([]);
 
-  useEffect(() => {
-    // Fetch reports and normalize their properties
-    reportsService.getReports(isDemoMode).then(data => {
-      const list = (data || []).map(r => ({
-        ...r,
-        project: r.projectName || r.project,
-        testbed: r.testbedName || r.testbed,
-        capture: r.captureName || r.capture
-      }));
-      setReports(list);
-    });
 
-    // Fetch dynamic project workspaces
-    projectsService.getProjects(isDemoMode).then(data => {
-      const list = data || [];
-      setProjects(list);
-      if (list.length > 0) {
-        setWizardForm(prev => ({ ...prev, projectId: list[0].id }));
-      }
-    });
-
-    // Fetch dynamic testbeds
-    testbedsService.getTestbeds(isDemoMode).then(data => {
-      const list = data || [];
-      setTestbeds(list);
-      if (list.length > 0) {
-        setWizardForm(prev => ({ ...prev, testbedId: list[0].id }));
-      }
-    });
-
-    // Fetch dynamic PCAP captures
-    capturesService.getCaptures(isDemoMode).then(data => {
-      const list = data || [];
-      setCaptures(list);
-      if (list.length > 0) {
-        setWizardForm(prev => ({ ...prev, captureId: list[0].id }));
-      }
-    });
-  }, [isDemoMode]);
 
   // Unified report document transformer
   const getUnifiedReportDoc = (rep, projs, tbs, caps) => {
@@ -151,6 +113,42 @@ export default function ReportGenerator({ config, isDemoMode }) {
   const [genLogs, setGenLogs] = useState([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [newReportResult, setNewReportResult] = useState(null);
+
+  useEffect(() => {
+    reportsService.getReports(isDemoMode).then(data => {
+      const list = (data || []).map(r => ({
+        ...r,
+        project: r.projectName || r.project,
+        testbed: r.testbedName || r.testbed,
+        capture: r.captureName || r.capture
+      }));
+      setReports(list);
+    });
+
+    projectsService.getProjects(isDemoMode).then(data => {
+      const list = data || [];
+      setProjects(list);
+      if (list.length > 0) {
+        setWizardForm(prev => ({ ...prev, projectId: list[0].id }));
+      }
+    });
+
+    testbedsService.getTestbeds(isDemoMode).then(data => {
+      const list = data || [];
+      setTestbeds(list);
+      if (list.length > 0) {
+        setWizardForm(prev => ({ ...prev, testbedId: list[0].id }));
+      }
+    });
+
+    capturesService.getCaptures(isDemoMode).then(data => {
+      const list = data || [];
+      setCaptures(list);
+      if (list.length > 0) {
+        setWizardForm(prev => ({ ...prev, captureId: list[0].id }));
+      }
+    });
+  }, [isDemoMode]);
 
   const logsSequence = [
     'Collecting testbed configurations...',

@@ -70,5 +70,13 @@ export const authService = {
       secret: 'CIPHERSCOPESECRETKEY2FA',
       qrCode: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
     };
+  },
+
+  async getCurrentUser(userId) {
+    const user = dataStore.users.find(u => u.id === userId);
+    if (!user) {
+      throw new Error('User session not found.');
+    }
+    return user;
   }
 };

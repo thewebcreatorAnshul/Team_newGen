@@ -13,7 +13,13 @@ const router = Router();
 // ==========================================
 // SYSTEM HEALTH & DIAGNOSTICS
 // ==========================================
-router.get('/health', systemController.getHealth);
+router.get('/health', (req, res) => {
+  res.json({
+    success: true,
+    status: 'healthy',
+    environment: process.env.NODE_ENV || 'production'
+  });
+});
 router.get('/system/health', systemController.getHealth);
 router.get('/system/logs', systemController.getLogs);
 router.get('/system/jobs', systemController.getJobs);
@@ -25,9 +31,7 @@ router.post('/auth/register', authController.register);
 router.post('/auth/login', authController.login);
 router.post('/auth/2fa/setup', authController.setup2FA);
 router.post('/auth/logout', (req, res) => res.success({ message: 'Logged out successfully.' }));
-router.get('/auth/me', (req, res) => {
-  res.success({ id: 'usr-1', email: 'admin@example.com', role: 'System Admin', orgId: 'org-1' });
-});
+router.get('/auth/me', authController.me);
 
 // ==========================================
 // PROJECTS

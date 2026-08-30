@@ -405,6 +405,13 @@ export const authService = {
       }
       return response;
     } catch (err) {
+      const isNetworkError = err.message.includes('Failed to fetch') || 
+                            err.message.includes('NetworkError') || 
+                            err.message.includes('Load failed') ||
+                            err.message.includes('Failed to read');
+      if (!isNetworkError) {
+        throw err;
+      }
       console.warn('Backend auth login offline, falling back to mocks:', err.message);
       const mockUser = {
         id: 'usr-2',
@@ -430,6 +437,13 @@ export const authService = {
         body: JSON.stringify({ name, email, organization, password })
       });
     } catch (err) {
+      const isNetworkError = err.message.includes('Failed to fetch') || 
+                            err.message.includes('NetworkError') || 
+                            err.message.includes('Load failed') ||
+                            err.message.includes('Failed to read');
+      if (!isNetworkError) {
+        throw err;
+      }
       console.warn('Backend auth register offline, falling back to mocks:', err.message);
       return {
         user: {
@@ -457,6 +471,21 @@ export const authService = {
 
   isAuthenticated() {
     return !!localStorage.getItem('cs_token');
+  },
+
+  async me() {
+    try {
+      return await apiFetch('/api/v1/auth/me');
+    } catch (err) {
+      const isNetworkError = err.message.includes('Failed to fetch') || 
+                            err.message.includes('NetworkError') || 
+                            err.message.includes('Load failed') ||
+                            err.message.includes('Failed to read');
+      if (!isNetworkError) {
+        throw err;
+      }
+      return this.getCurrentUser();
+    }
   },
 
   getCurrentUser() {
