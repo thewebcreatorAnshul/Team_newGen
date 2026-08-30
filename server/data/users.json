@@ -8,8 +8,8 @@
     "passwordHash": "pbkdf2_sha256$600000$adminpass",
     "twoFactorSecret": "CIPHERSCOPE2FASECRETKEY",
     "twoFactorEnabled": true,
-    "createdAt": "2026-08-30T10:30:56.485Z",
-    "updatedAt": "2026-08-30T10:30:56.485Z"
+    "createdAt": "2026-08-30T10:38:31.061Z",
+    "updatedAt": "2026-08-30T10:38:31.061Z"
   },
   {
     "id": "usr-2",
@@ -20,8 +20,8 @@
     "passwordHash": "pbkdf2_sha256$600000$analystpass",
     "twoFactorSecret": "",
     "twoFactorEnabled": false,
-    "createdAt": "2026-08-30T10:30:56.485Z",
-    "updatedAt": "2026-08-30T10:30:56.485Z"
+    "createdAt": "2026-08-30T10:38:31.061Z",
+    "updatedAt": "2026-08-30T10:38:31.061Z"
   },
   {
     "id": "usr-3",
@@ -32,8 +32,8 @@
     "passwordHash": "pbkdf2_sha256$600000$researchpass",
     "twoFactorSecret": "",
     "twoFactorEnabled": false,
-    "createdAt": "2026-08-30T10:30:56.485Z",
-    "updatedAt": "2026-08-30T10:30:56.485Z"
+    "createdAt": "2026-08-30T10:38:31.061Z",
+    "updatedAt": "2026-08-30T10:38:31.061Z"
   },
   {
     "id": "usr-4",
@@ -44,8 +44,8 @@
     "passwordHash": "pbkdf2_sha256$600000$auditpass",
     "twoFactorSecret": "",
     "twoFactorEnabled": false,
-    "createdAt": "2026-08-30T10:30:56.485Z",
-    "updatedAt": "2026-08-30T10:30:56.485Z"
+    "createdAt": "2026-08-30T10:38:31.061Z",
+    "updatedAt": "2026-08-30T10:38:31.061Z"
   },
   {
     "id": "usr-5",
@@ -56,19 +56,19 @@
     "passwordHash": "pbkdf2_sha256$600000$memberpass",
     "twoFactorSecret": "",
     "twoFactorEnabled": false,
-    "createdAt": "2026-08-30T10:30:56.485Z",
-    "updatedAt": "2026-08-30T10:30:56.485Z"
+    "createdAt": "2026-08-30T10:38:31.061Z",
+    "updatedAt": "2026-08-30T10:38:31.061Z"
   },
   {
-    "id": "usr-g3n8",
-    "email": "test-1788085856488@example.com",
+    "id": "usr-fk1d",
+    "email": "test-1788086311063@example.com",
     "name": "Test Operator",
     "role": "Member",
-    "orgId": "org-iboq",
+    "orgId": "org-rcew",
     "passwordHash": "pbkdf2_sha256$600000$testpassword",
     "twoFactorSecret": "",
     "twoFactorEnabled": false,
-    "createdAt": "2026-08-30T10:30:56.489Z",
-    "updatedAt": "2026-08-30T10:30:56.489Z"
+    "createdAt": "2026-08-30T10:38:31.064Z",
+    "updatedAt": "2026-08-30T10:38:31.064Z"
   }
 ]

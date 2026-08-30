@@ -8,7 +8,7 @@ import {
 import Dialog from './common/Dialog';
 import Toast from './common/Toast';
 import { transformAssessmentToReport } from '../services/reportTransformer';
-import { reportsService } from '../services/apiServices';
+import { reportsService, projectsService, testbedsService, capturesService } from '../services/apiServices';
 
 export default function ReportGenerator({ config, isDemoMode }) {
   const location = useLocation();
@@ -32,31 +32,101 @@ export default function ReportGenerator({ config, isDemoMode }) {
 
   // Coherent Demo Reports dataset
   const [reports, setReports] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [testbeds, setTestbeds] = useState([]);
+  const [captures, setCaptures] = useState([]);
 
   useEffect(() => {
+    // Fetch reports and normalize their properties
     reportsService.getReports(isDemoMode).then(data => {
-      setReports(data);
+      const list = (data || []).map(r => ({
+        ...r,
+        project: r.projectName || r.project,
+        testbed: r.testbedName || r.testbed,
+        capture: r.captureName || r.capture
+      }));
+      setReports(list);
+    });
+
+    // Fetch dynamic project workspaces
+    projectsService.getProjects(isDemoMode).then(data => {
+      const list = data || [];
+      setProjects(list);
+      if (list.length > 0) {
+        setWizardForm(prev => ({ ...prev, projectId: list[0].id }));
+      }
+    });
+
+    // Fetch dynamic testbeds
+    testbedsService.getTestbeds(isDemoMode).then(data => {
+      const list = data || [];
+      setTestbeds(list);
+      if (list.length > 0) {
+        setWizardForm(prev => ({ ...prev, testbedId: list[0].id }));
+      }
+    });
+
+    // Fetch dynamic PCAP captures
+    capturesService.getCaptures(isDemoMode).then(data => {
+      const list = data || [];
+      setCaptures(list);
+      if (list.length > 0) {
+        setWizardForm(prev => ({ ...prev, captureId: list[0].id }));
+      }
     });
   }, [isDemoMode]);
 
-  // Demo Project / Testbeds / Captures dictionaries
-  const projects = [
-    { id: 'proj-1', name: 'Production Gateway Security Audit', objective: 'NIST Compliance' },
-    { id: 'proj-2', name: 'Cloud IPsec Tunnel Benchmark', objective: 'Key Benchmarking' },
-    { id: 'proj-3', name: 'Legacy Branch VPN Ingestion check', objective: 'Security Assessment' }
-  ];
+  // Unified report document transformer
+  const getUnifiedReportDoc = (rep, projs, tbs, caps) => {
+    if (!rep) return { scoreBreakdowns: {}, findings: [] };
+    
+    // If rep is the nested/expanded backend object:
+    if (rep.assessment && rep.project && rep.testbed) {
+      return {
+        project: rep.project.name,
+        testbed: rep.testbed.name,
+        capture: rep.captureName || 'gateway_ingress_voip.pcap',
+        securityScore: rep.assessment.score,
+        riskLevel: rep.assessment.risk,
+        scoreBreakdowns: rep.assessment.categories || {
+          cryptographicStrength: rep.assessment.score,
+          configurationCompliance: rep.assessment.score,
+          securityAssociation: rep.assessment.score,
+          replayProtection: rep.assessment.score,
+          perfectForwardSecrecy: rep.assessment.score,
+          cipherStrength: rep.assessment.score,
+          metadataProtection: rep.assessment.score
+        },
+        findings: rep.assessment.findings || [],
+        executiveSummary: rep.summary,
+        trafficOverview: rep.charts?.protocolDistribution || { VoIP: 45, Video: 28, Web: 15, ICMP: 12 },
+        aiConfidence: {
+          protocolIdentification: 98,
+          ikeIdentification: 97,
+          modeDetection: 99,
+          encryptionDetection: 99,
+          trafficClassification: 94
+        },
+        configSummary: {
+          mode: rep.testbed.config?.mode || 'Tunnel',
+          protocol: rep.testbed.config?.protocol || 'ESP',
+          encryption: rep.testbed.config?.encryption || 'AES-256-GCM',
+          authentication: rep.testbed.config?.authentication || 'AEAD',
+          ikeVersion: rep.testbed.config?.ikeVersion || 'IKEv2',
+          dhGroup: rep.testbed.config?.dhGroup || 19,
+          pfs: rep.testbed.config?.pfs ? 'Enabled' : 'Disabled',
+          ipVersion: rep.testbed.environment?.includes('v6') ? 'IPv6' : 'IPv4'
+        }
+      };
+    }
 
-  const testbeds = [
-    { id: 'tb-1', name: 'Corporate Main Gateway', mode: 'Tunnel', ike: 'IKEv2', enc: 'AES-256-GCM', auth: 'AEAD', dh: 19, pfs: 'Enabled', ip: 'IPv4' },
-    { id: 'tb-2', name: 'Cloud Multi-Tunnel', mode: 'Tunnel', ike: 'IKEv2', enc: 'AES-128-CBC', auth: 'HMAC-SHA512', dh: 14, pfs: 'Enabled', ip: 'IPv6' },
-    { id: 'tb-3', name: 'Legacy Branch Node', mode: 'Transport', ike: 'IKEv1', enc: 'AES-CBC', auth: 'HMAC-SHA256', dh: 2, pfs: 'Disabled', ip: 'IPv4' }
-  ];
-
-  const captures = [
-    { id: 'cap-1', filename: 'gateway_ingress_voip.pcap', packets: 48291, duration: 120, protocols: 'ESP, IKEv2', status: 'Completed' },
-    { id: 'cap-2', filename: 'cloud_gcm_aes256.pcap', packets: 12400, duration: 60, protocols: 'ESP, IKEv2', status: 'Completed' },
-    { id: 'cap-3', filename: 'branch_transport_icmp.pcap', packets: 4200, duration: 30, protocols: 'ESP, IKEv1', status: 'Completed' }
-  ];
+    // Fallback: transform using client reportTransformer pipeline
+    const activeProject = projs.find(p => p.name === rep.project || p.id === rep.projectId) || projs[0] || { name: rep.project || 'Unknown Project', objective: 'NIST Compliance' };
+    const activeTestbed = tbs.find(t => t.name === rep.testbed || t.id === rep.testbedId) || tbs[0] || { name: rep.testbed || 'Unknown Testbed' };
+    const activeCapture = caps.find(c => c.filename === rep.capture || c.id === rep.captureId) || caps[0] || { filename: rep.capture || 'unknown.pcap' };
+    
+    return transformAssessmentToReport(activeProject, activeTestbed, activeCapture);
+  };
 
   // Wizard State
   const [wizardStep, setWizardStep] = useState(1);
@@ -107,31 +177,62 @@ export default function ReportGenerator({ config, isDemoMode }) {
         stepIndex++;
       } else {
         clearInterval(interval);
-        const targetProj = projects.find(p => p.id === wizardForm.projectId);
-        const targetTb = testbeds.find(t => t.id === wizardForm.testbedId);
-        const targetCap = captures.find(c => c.id === wizardForm.captureId);
+        
+        if (!isDemoMode) {
+          reportsService.createReport({
+            projectId: wizardForm.projectId,
+            testbedId: wizardForm.testbedId,
+            captureId: wizardForm.captureId
+          }, false).then(backendResult => {
+            const normalized = {
+              ...backendResult,
+              id: backendResult.reportId || backendResult.id,
+              project: backendResult.projectName || backendResult.project?.name,
+              testbed: backendResult.testbedName || backendResult.testbed?.name,
+              capture: backendResult.captureName || backendResult.capture || 'gateway_ingress_voip.pcap',
+              riskScore: backendResult.riskScore || backendResult.assessment?.score || 100,
+              riskLevel: backendResult.riskLevel || backendResult.assessment?.risk || 'Low',
+              title: wizardForm.title,
+              type: wizardForm.reportType,
+              created: backendResult.createdAt ? backendResult.createdAt.split('T')[0] : new Date().toISOString().split('T')[0],
+              status: 'Completed',
+              version: backendResult.version || 1
+            };
+            setNewReportResult(normalized);
+            setReports(prev => [normalized, ...prev]);
+            setIsGenerating(false);
+            showToast('Compliance report generated successfully via backend.', 'success');
+          }).catch(err => {
+            showToast(`Generation error: ${err.message}`, 'danger');
+            setIsGenerating(false);
+          });
+        } else {
+          const targetProj = projects.find(p => p.id === wizardForm.projectId) || { id: 'proj-1', name: 'Production Gateway Security Audit' };
+          const targetTb = testbeds.find(t => t.id === wizardForm.testbedId) || { id: 'tb-1', name: 'Corporate Main Gateway' };
+          const targetCap = captures.find(c => c.id === wizardForm.captureId) || { id: 'cap-1', filename: 'gateway_ingress_voip.pcap' };
 
-        const tempReport = transformAssessmentToReport(targetProj, targetTb, targetCap);
+          const tempReport = transformAssessmentToReport(targetProj, targetTb, targetCap);
 
-        const repId = `rep-${Math.random().toString(16).substring(2, 5)}`;
-        const result = {
-          id: repId,
-          title: wizardForm.title,
-          type: wizardForm.reportType,
-          project: targetProj.name,
-          testbed: targetTb.name,
-          capture: targetCap.filename,
-          riskScore: tempReport.securityScore,
-          riskLevel: tempReport.riskLevel,
-          created: new Date().toISOString().split('T')[0],
-          status: 'Completed',
-          version: 1
-        };
+          const repId = `rep-${Math.random().toString(16).substring(2, 5)}`;
+          const result = {
+            id: repId,
+            title: wizardForm.title,
+            type: wizardForm.reportType,
+            project: targetProj.name,
+            testbed: targetTb.name,
+            capture: targetCap.filename,
+            riskScore: tempReport.securityScore,
+            riskLevel: tempReport.riskLevel,
+            created: new Date().toISOString().split('T')[0],
+            status: 'Completed',
+            version: 1
+          };
 
-        setNewReportResult(result);
-        setReports(prev => [result, ...prev]);
-        setIsGenerating(false);
-        showToast('Compliance report generated successfully.', 'success');
+          setNewReportResult(result);
+          setReports(prev => [result, ...prev]);
+          setIsGenerating(false);
+          showToast('Compliance report generated successfully.', 'success');
+        }
       }
     }, 500);
   };
@@ -477,14 +578,29 @@ export default function ReportGenerator({ config, isDemoMode }) {
 
   // View: Detailed Report Inspect Page (/reports/:reportId)
   if (reportId) {
+    if (reports.length === 0 || projects.length === 0) {
+      return (
+        <div className="min-h-screen bg-bgPrimary flex flex-col justify-center items-center p-6">
+          <Cpu size={32} className="text-accentColor animate-spin mb-4" />
+          <span className="text-xs text-textSecondary uppercase font-mono tracking-wider">Loading Security Assessment Report Data...</span>
+        </div>
+      );
+    }
+
     const rep = reports.find(r => r.id === reportId) || reports[0];
+    if (!rep) {
+      return (
+        <div className="min-h-screen bg-bgPrimary flex flex-col justify-center items-center p-6 text-center">
+          <AlertTriangle size={32} className="text-warningColor mb-4 animate-bounce" />
+          <span className="text-xs text-textSecondary uppercase font-mono">No reports resolved for preview.</span>
+        </div>
+      );
+    }
+
     const isPrintPreview = subRoute === 'preview';
 
-    // Resolve dynamic data using the report transformer pipeline!
-    const activeProject = projects.find(p => p.name === rep.project) || projects[0];
-    const activeTestbed = testbeds.find(t => t.name === rep.testbed) || testbeds[0];
-    const activeCapture = captures.find(c => c.filename === rep.capture) || captures[0];
-    const doc = transformAssessmentToReport(activeProject, activeTestbed, activeCapture);
+    // Resolve dynamic data using the unified report transformer pipeline!
+    const doc = getUnifiedReportDoc(rep, projects, testbeds, captures);
 
     // Subpage routing toggles inside report
     const isTechActive = subRoute === 'technical';
