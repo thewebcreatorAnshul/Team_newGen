@@ -420,7 +420,6 @@ export default function SecurityAuditor({ config, isDemoMode }) {
           </div>
         </div>
       )}
-
     </div>
   );
 }

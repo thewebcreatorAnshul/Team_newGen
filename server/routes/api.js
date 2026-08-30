@@ -11,14 +11,22 @@ import { aiController } from '../controllers/aiController.js';
 const router = Router();
 
 // ==========================================
+// SYSTEM HEALTH & DIAGNOSTICS
+// ==========================================
+router.get('/health', systemController.getHealth);
+router.get('/system/health', systemController.getHealth);
+router.get('/system/logs', systemController.getLogs);
+router.get('/system/jobs', systemController.getJobs);
+
+// ==========================================
 // AUTHENTICATION
 // ==========================================
 router.post('/auth/register', authController.register);
 router.post('/auth/login', authController.login);
 router.post('/auth/2fa/setup', authController.setup2FA);
-router.post('/auth/logout', (req, res) => res.json({ message: 'Logged out' }));
+router.post('/auth/logout', (req, res) => res.success({ message: 'Logged out successfully.' }));
 router.get('/auth/me', (req, res) => {
-  res.json({ id: 'usr-1', email: 'admin@example.com', role: 'System Admin', orgId: 'org-1' });
+  res.success({ id: 'usr-1', email: 'admin@example.com', role: 'System Admin', orgId: 'org-1' });
 });
 
 // ==========================================
@@ -51,11 +59,13 @@ router.get('/captures/:id', captureController.getCapture);
 // ==========================================
 router.get('/ai/models', aiController.getModels);
 router.post('/ai/classify-traffic', aiController.runTrafficClassification);
+router.post('/ai/analyze', aiController.runTrafficClassification);
 
 // ==========================================
 // SECURITY & FINDINGS
 // ==========================================
 router.get('/security/assessments', securityController.getAssessments);
+router.get('/security/assessments/:id', securityController.getAssessment);
 router.post('/security/assessments', securityController.runAssessment);
 router.get('/findings', securityController.getFindings);
 
@@ -65,6 +75,9 @@ router.get('/findings', securityController.getFindings);
 router.get('/reports', reportController.getReports);
 router.post('/reports', reportController.createReport);
 router.get('/reports/:id', reportController.getReport);
+router.post('/reports/:id/generate', reportController.generateReport);
+router.get('/reports/:id/export/json', reportController.exportJSON);
+router.get('/reports/:id/export/pdf', reportController.exportPDF);
 
 // ==========================================
 // DATASETS & MODELS
@@ -73,12 +86,5 @@ router.get('/datasets', datasetController.getDatasets);
 router.post('/datasets', datasetController.registerDataset);
 router.get('/models', modelController.getModels);
 router.post('/models', modelController.registerModel);
-
-// ==========================================
-// SYSTEMHEALTH & LOGS
-// ==========================================
-router.get('/system/health', systemController.getHealth);
-router.get('/system/logs', systemController.getLogs);
-router.get('/system/jobs', systemController.getJobs);
 
 export default router;

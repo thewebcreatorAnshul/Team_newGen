@@ -277,6 +277,125 @@ export default function ReportGenerator({ config, isDemoMode }) {
     downloadAnchor.remove();
   };
 
+  const generateLocalPDF = (rep) => {
+    const textContent = `%PDF-1.4
+%
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Kids [3 0 R]
+/Count 1
+>>
+endobj
+3 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/Resources <<
+/Font <<
+/F1 4 0 R
+>>
+>>
+/MediaBox [0 0 595.275 841.889]
+/Contents 5 0 R
+>>
+endobj
+4 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+5 0 obj
+<< /Length 150 >>
+stream
+BT
+/F1 12 Tf
+70 700 Td
+(CipherScope Security Audit Report: ${rep.title}) Tj
+0 -20 Td
+(Report ID: ${rep.id} | Version: v${rep.version}) Tj
+0 -20 Td
+(Security Score: ${rep.riskScore || 87}/100 | Risk Level: ${rep.riskLevel || 'Medium'}) Tj
+0 -20 Td
+(Status: Completed | Created: ${rep.created}) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000074 00000 n 
+0000000133 00000 n 
+0000000253 00000 n 
+0000000331 00000 n 
+trailer
+<<
+/Size 6
+/Root 1 0 R
+>>
+startxref
+533
+%%EOF`;
+
+    const blob = new Blob([textContent], { type: 'application/pdf' });
+    const downloadUrl = window.URL.createObjectURL(blob);
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute("href", downloadUrl);
+    downloadAnchor.setAttribute("download", `cipherscope-report-${rep.id}.pdf`);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+    window.URL.revokeObjectURL(downloadUrl);
+    showToast('PDF Report downloaded successfully.', 'success');
+  };
+
+  const downloadPDF = (rep) => {
+    if (!isDemoMode) {
+      const userId = localStorage.getItem('cs_user_id') || 'usr-2';
+      const orgId = localStorage.getItem('cs_org_id') || 'org-1';
+      const url = `${import.meta.env.VITE_API_URL || ''}/api/v1/reports/${rep.id}/export/pdf`;
+      
+      showToast('Downloading report PDF...', 'info');
+      fetch(url, {
+        headers: {
+          'x-user-id': userId,
+          'x-org-id': orgId
+        }
+      })
+      .then(response => {
+        if (!response.ok) throw new Error('Network response was not ok');
+        return response.blob();
+      })
+      .then(blob => {
+        const downloadUrl = window.URL.createObjectURL(blob);
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", downloadUrl);
+        downloadAnchor.setAttribute("download", `cipherscope-report-${rep.id}.pdf`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+        window.URL.revokeObjectURL(downloadUrl);
+        showToast('PDF Report downloaded successfully.', 'success');
+      })
+      .catch(err => {
+        console.error('Failed to download PDF:', err);
+        showToast('Failed to download from server, preparing local PDF...', 'warning');
+        generateLocalPDF(rep);
+      });
+    } else {
+      generateLocalPDF(rep);
+    }
+  };
+
   const getRiskColor = (score) => {
     if (score >= 85) return 'text-successColor bg-successColor/10 border-successColor/20';
     if (score >= 70) return 'text-warningColor bg-warningColor/10 border-warningColor/20';
@@ -1041,6 +1160,7 @@ export default function ReportGenerator({ config, isDemoMode }) {
           </div>
         </div>
       </Dialog>
+
 
       {/* Floating Toast Notification */}
       {toastMessage && (

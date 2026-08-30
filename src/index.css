@@ -191,3 +191,10 @@ textarea:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* Style Option Elements in Dropdowns to prevent white contrast bugs in Dark Mode */
+select option,
+.select-field option {
+  background-color: #111827 !important;
+  color: #f3f4f6 !important;
+}

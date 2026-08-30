@@ -6,16 +6,27 @@ export const securityController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const findings = await securityRepository.findFindings(orgId);
-      // Group findings into a structured simulation score format
       const score = findings.length > 0 ? Math.max(40, 100 - findings.length * 15) : 100;
-      res.json([{
+      
+      res.success([{
         id: 'sec-1',
         score,
         risk: score < 50 ? 'HIGH' : score < 85 ? 'MEDIUM' : 'LOW',
         findings
       }]);
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.error('INTERNAL_SERVER_ERROR', err.message, 500);
+    }
+  },
+
+  async getAssessment(req, res) {
+    try {
+      const orgId = req.headers['x-org-id'] || 'org-1';
+      const testbedId = req.params.id;
+      const assessment = await securityService.performAssessment(testbedId, orgId);
+      res.success(assessment);
+    } catch (err) {
+      res.error('NOT_FOUND', err.message, 404);
     }
   },
 
@@ -23,10 +34,13 @@ export const securityController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const { testbedId } = req.body;
+      if (!testbedId) {
+        return res.error('BAD_REQUEST', 'testbedId parameter is required.', 400);
+      }
       const assessment = await securityService.performAssessment(testbedId, orgId);
-      res.json(assessment);
+      res.success(assessment);
     } catch (err) {
-      res.status(400).json({ error: err.message });
+      res.error('BAD_REQUEST', err.message, 400);
     }
   },
 
@@ -34,9 +48,9 @@ export const securityController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const list = await securityRepository.findFindings(orgId);
-      res.json(list);
+      res.success(list);
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.error('INTERNAL_SERVER_ERROR', err.message, 500);
     }
   }
 };

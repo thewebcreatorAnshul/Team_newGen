@@ -3,6 +3,8 @@
  * UI -> Frontend State -> API/Service Layer (this file) -> Express Backend API (Live Mode)
  */
 
+const API_BASE = import.meta.env.VITE_API_URL || '';
+
 // Helper to make fetch calls to backend
 const apiFetch = async (path, options = {}) => {
   const userId = localStorage.getItem('cs_user_id') || 'usr-2';
@@ -15,7 +17,8 @@ const apiFetch = async (path, options = {}) => {
     ...(options.headers || {})
   };
 
-  const response = await fetch(path, { ...options, headers });
+  const url = path.startsWith('http') ? path : `${API_BASE}${path}`;
+  const response = await fetch(url, { ...options, headers });
   const json = await response.json().catch(() => ({}));
   
   if (!response.ok || json.success === false) {
