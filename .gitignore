@@ -1,24 +1,64 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+# Dependency Directories
+node_modules/
+jspm_packages/
 
-node_modules
-dist
-dist-ssr
-*.local
+# Build Directories
+dist/
+build/
+out/
+.next/
+.nuxt/
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
+# Environment Variables & Secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+*.key
+*.pfx
+*.cert
+
+# Operating System Files
 .DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDEs and Text Editors
+.idea/
+.vscode/
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+
+# Temporary and Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+*.log
+
+# Keep relational seed database files in the repository for deployment, but ignore runtime modifications
+server/data/*.json
+!server/data/organizations.json
+!server/data/users.json
+!server/data/projects.json
+!server/data/testbeds.json
+!server/data/captures.json
+!server/data/findings.json
+!server/data/threats.json
+!server/data/reports.json
+!server/data/datasets.json
+!server/data/models.json
+!server/data/jobs.json
+!server/data/auditLogs.json
+!server/data/aiAnalyses.json
+
+# Cache
+.eslintcache
+.gemini/
+.antigravity/
