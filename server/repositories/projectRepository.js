@@ -10,6 +10,7 @@ export const projectRepository = {
   },
 
   async create(projectData, orgId, userId) {
+    const projects = dataStore.projects;
     const newProj = {
       id: `proj-${Math.random().toString(36).substring(2, 6)}`,
       name: projectData.name,
@@ -20,25 +21,32 @@ export const projectRepository = {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    dataStore.projects.push(newProj);
+    projects.push(newProj);
+    dataStore.projects = projects; // Persist using database setter
     return newProj;
   },
 
   async update(id, projectData, orgId) {
-    const project = dataStore.projects.find(p => p.id === id && p.orgId === orgId);
+    const projects = dataStore.projects;
+    const project = projects.find(p => p.id === id && p.orgId === orgId);
     if (!project) return null;
     
     if (projectData.name !== undefined) project.name = projectData.name;
     if (projectData.desc !== undefined) project.desc = projectData.desc;
     if (projectData.status !== undefined) project.status = projectData.status;
     project.updatedAt = new Date().toISOString();
+    
+    dataStore.projects = projects; // Persist using database setter
     return project;
   },
 
   async delete(id, orgId) {
-    const index = dataStore.projects.findIndex(p => p.id === id && p.orgId === orgId);
+    const projects = dataStore.projects;
+    const index = projects.findIndex(p => p.id === id && p.orgId === orgId);
     if (index === -1) return false;
-    dataStore.projects.splice(index, 1);
+    
+    projects.splice(index, 1);
+    dataStore.projects = projects; // Persist using database setter
     return true;
   }
 };

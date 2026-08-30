@@ -1,0 +1,16 @@
+[
+  {
+    "id": "org-1",
+    "name": "NEW GEN SECURITY SYSTEMS",
+    "status": "Active",
+    "createdAt": "2026-08-30T10:30:56.484Z",
+    "updatedAt": "2026-08-30T10:30:56.484Z"
+  },
+  {
+    "id": "org-iboq",
+    "name": "TEST ORGANIZATION",
+    "status": "Active",
+    "createdAt": "2026-08-30T10:30:56.488Z",
+    "updatedAt": "2026-08-30T10:30:56.488Z"
+  }
+]

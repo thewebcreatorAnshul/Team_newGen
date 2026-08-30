@@ -15,7 +15,9 @@ export const testbedService = {
   async createTestbed(testbedData, orgId, userId) {
     const testbed = await testbedRepository.create(testbedData, orgId);
     
-    dataStore.auditLogs.push({
+    // Log action using dataStore setter
+    const logs = dataStore.auditLogs;
+    logs.push({
       id: `log-${Math.random().toString(36).substring(2, 6)}`,
       timestamp: new Date().toISOString(),
       userId,
@@ -25,18 +27,19 @@ export const testbedService = {
       result: 'Success',
       orgId
     });
+    dataStore.auditLogs = logs;
 
     return testbed;
   },
 
   async toggleStatus(id, orgId, userId, start = true) {
-    const testbed = await testbedRepository.findById(id, orgId);
+    // Persist status updates to the database repository
+    const testbed = await testbedRepository.update(id, { isActive: start }, orgId);
     if (!testbed) throw new Error('Testbed not found');
 
-    testbed.isActive = start;
-    testbed.updatedAt = new Date().toISOString();
-
-    dataStore.auditLogs.push({
+    // Log action using dataStore setter
+    const logs = dataStore.auditLogs;
+    logs.push({
       id: `log-${Math.random().toString(36).substring(2, 6)}`,
       timestamp: new Date().toISOString(),
       userId,
@@ -46,6 +49,7 @@ export const testbedService = {
       result: 'Success',
       orgId
     });
+    dataStore.auditLogs = logs;
 
     return testbed;
   }

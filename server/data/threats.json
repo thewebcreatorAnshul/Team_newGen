@@ -1,0 +1,14 @@
+[
+  {
+    "id": "thr-1",
+    "name": "Weak Key Exchange Downgrade",
+    "severity": "High",
+    "likelihood": "Medium",
+    "impact": "High",
+    "affectedComponent": "IKE Handshake Daemon",
+    "status": "Mitigated",
+    "orgId": "org-1",
+    "createdAt": "2026-08-30T10:30:56.486Z",
+    "updatedAt": "2026-08-30T10:30:56.486Z"
+  }
+]

@@ -6,9 +6,9 @@ export const reportController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const list = await reportRepository.findAll(orgId);
-      res.json(list);
+      res.success(list);
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.error('INTERNAL_ERROR', err.message, 500);
     }
   },
 
@@ -16,10 +16,10 @@ export const reportController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const report = await reportRepository.findById(req.params.id, orgId);
-      if (!report) return res.status(404).json({ error: 'Report not found' });
-      res.json(report);
+      if (!report) return res.error('NOT_FOUND', 'Report trace file not found.', 404);
+      res.success(report);
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.error('INTERNAL_ERROR', err.message, 500);
     }
   },
 
@@ -28,10 +28,13 @@ export const reportController = {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const userId = req.headers['x-user-id'] || 'usr-2';
       const { projectId, testbedId, captureId } = req.body;
+      if (!projectId || !testbedId) {
+        return res.error('BAD_REQUEST', 'projectId and testbedId parameters are required.', 400);
+      }
       const report = await reportService.generateReport(projectId, testbedId, captureId, orgId, userId);
-      res.status(201).json(report);
+      res.success(report);
     } catch (err) {
-      res.status(400).json({ error: err.message });
+      res.error('BAD_REQUEST', err.message, 400);
     }
   }
 };

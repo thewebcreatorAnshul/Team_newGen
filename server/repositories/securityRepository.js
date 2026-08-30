@@ -14,6 +14,7 @@ export const securityRepository = {
   },
 
   async createFinding(findingData, orgId) {
+    const findings = dataStore.findings;
     const newFinding = {
       id: `find-${Math.random().toString(36).substring(2, 6)}`,
       projectId: findingData.projectId,
@@ -27,7 +28,8 @@ export const securityRepository = {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    dataStore.findings.push(newFinding);
+    findings.push(newFinding);
+    dataStore.findings = findings; // Persist using database setter
     return newFinding;
   },
 

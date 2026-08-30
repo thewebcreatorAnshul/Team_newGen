@@ -15,8 +15,9 @@ export const projectService = {
   async createProject(projectData, orgId, userId) {
     const project = await projectRepository.create(projectData, orgId, userId);
     
-    // Log action
-    dataStore.auditLogs.push({
+    // Log action using dataStore setter
+    const logs = dataStore.auditLogs;
+    logs.push({
       id: `log-${Math.random().toString(36).substring(2, 6)}`,
       timestamp: new Date().toISOString(),
       userId,
@@ -26,6 +27,7 @@ export const projectService = {
       result: 'Success',
       orgId
     });
+    dataStore.auditLogs = logs;
     
     return project;
   },
@@ -34,7 +36,9 @@ export const projectService = {
     const project = await projectRepository.update(id, { status: 'Archived' }, orgId);
     if (!project) throw new Error('Project not found');
     
-    dataStore.auditLogs.push({
+    // Log action using dataStore setter
+    const logs = dataStore.auditLogs;
+    logs.push({
       id: `log-${Math.random().toString(36).substring(2, 6)}`,
       timestamp: new Date().toISOString(),
       userId,
@@ -44,6 +48,7 @@ export const projectService = {
       result: 'Success',
       orgId
     });
+    dataStore.auditLogs = logs;
 
     return project;
   }

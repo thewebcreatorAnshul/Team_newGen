@@ -14,6 +14,7 @@ export const captureRepository = {
   },
 
   async create(captureData, orgId, userId) {
+    const captures = dataStore.captures;
     const newCap = {
       id: `cap-${Math.random().toString(36).substring(2, 6)}`,
       projectId: captureData.projectId,
@@ -28,14 +29,18 @@ export const captureRepository = {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    dataStore.captures.push(newCap);
+    captures.push(newCap);
+    dataStore.captures = captures; // Persist using database setter
     return newCap;
   },
 
   async delete(id, orgId) {
-    const index = dataStore.captures.findIndex(c => c.id === id && c.orgId === orgId);
+    const captures = dataStore.captures;
+    const index = captures.findIndex(c => c.id === id && c.orgId === orgId);
     if (index === -1) return false;
-    dataStore.captures.splice(index, 1);
+    
+    captures.splice(index, 1);
+    dataStore.captures = captures; // Persist using database setter
     return true;
   }
 };

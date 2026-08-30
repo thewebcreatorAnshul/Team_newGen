@@ -16,11 +16,14 @@ const apiFetch = async (path, options = {}) => {
   };
 
   const response = await fetch(path, { ...options, headers });
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({}));
-    throw new Error(err.error || `HTTP error: ${response.status}`);
+  const json = await response.json().catch(() => ({}));
+  
+  if (!response.ok || json.success === false) {
+    const errMessage = json.error ? json.error.message : `HTTP error: ${response.status}`;
+    throw new Error(errMessage);
   }
-  return response.json();
+  
+  return json.data !== undefined ? json.data : json;
 };
 
 // ==========================================

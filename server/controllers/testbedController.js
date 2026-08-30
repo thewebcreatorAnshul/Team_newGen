@@ -5,9 +5,9 @@ export const testbedController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const list = await testbedService.listTestbeds(orgId);
-      res.json(list);
+      res.success(list);
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.error('INTERNAL_ERROR', err.message, 500);
     }
   },
 
@@ -15,9 +15,9 @@ export const testbedController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const testbed = await testbedService.getTestbedDetails(req.params.id, orgId);
-      res.json(testbed);
+      res.success(testbed);
     } catch (err) {
-      res.status(404).json({ error: err.message });
+      res.error('NOT_FOUND', err.message, 404);
     }
   },
 
@@ -25,10 +25,16 @@ export const testbedController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const userId = req.headers['x-user-id'] || 'usr-2';
+      
+      const { name, projectId } = req.body;
+      if (!name || !projectId) {
+        return res.error('BAD_REQUEST', 'Testbed label name and projectId are required.', 400);
+      }
+
       const testbed = await testbedService.createTestbed(req.body, orgId, userId);
-      res.status(201).json(testbed);
+      res.success(testbed);
     } catch (err) {
-      res.status(400).json({ error: err.message });
+      res.error('BAD_REQUEST', err.message, 400);
     }
   },
 
@@ -37,9 +43,9 @@ export const testbedController = {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const userId = req.headers['x-user-id'] || 'usr-2';
       const testbed = await testbedService.toggleStatus(req.params.id, orgId, userId, true);
-      res.json({ started: true, testbed });
+      res.success(testbed);
     } catch (err) {
-      res.status(400).json({ error: err.message });
+      res.error('BAD_REQUEST', err.message, 400);
     }
   },
 
@@ -48,9 +54,9 @@ export const testbedController = {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const userId = req.headers['x-user-id'] || 'usr-2';
       const testbed = await testbedService.toggleStatus(req.params.id, orgId, userId, false);
-      res.json({ stopped: true, testbed });
+      res.success(testbed);
     } catch (err) {
-      res.status(400).json({ error: err.message });
+      res.error('BAD_REQUEST', err.message, 400);
     }
   }
 };

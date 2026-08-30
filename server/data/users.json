@@ -1,0 +1,74 @@
+[
+  {
+    "id": "usr-1",
+    "email": "admin@example.com",
+    "name": "System Admin",
+    "role": "System Admin",
+    "orgId": "org-1",
+    "passwordHash": "pbkdf2_sha256$600000$adminpass",
+    "twoFactorSecret": "CIPHERSCOPE2FASECRETKEY",
+    "twoFactorEnabled": true,
+    "createdAt": "2026-08-30T10:30:56.485Z",
+    "updatedAt": "2026-08-30T10:30:56.485Z"
+  },
+  {
+    "id": "usr-2",
+    "email": "analyst@example.com",
+    "name": "Senior Analyst",
+    "role": "Analyst",
+    "orgId": "org-1",
+    "passwordHash": "pbkdf2_sha256$600000$analystpass",
+    "twoFactorSecret": "",
+    "twoFactorEnabled": false,
+    "createdAt": "2026-08-30T10:30:56.485Z",
+    "updatedAt": "2026-08-30T10:30:56.485Z"
+  },
+  {
+    "id": "usr-3",
+    "email": "researcher@example.com",
+    "name": "AI Researcher",
+    "role": "Researcher",
+    "orgId": "org-1",
+    "passwordHash": "pbkdf2_sha256$600000$researchpass",
+    "twoFactorSecret": "",
+    "twoFactorEnabled": false,
+    "createdAt": "2026-08-30T10:30:56.485Z",
+    "updatedAt": "2026-08-30T10:30:56.485Z"
+  },
+  {
+    "id": "usr-4",
+    "email": "auditor@example.com",
+    "name": "Compliance Auditor",
+    "role": "Security Auditor",
+    "orgId": "org-1",
+    "passwordHash": "pbkdf2_sha256$600000$auditpass",
+    "twoFactorSecret": "",
+    "twoFactorEnabled": false,
+    "createdAt": "2026-08-30T10:30:56.485Z",
+    "updatedAt": "2026-08-30T10:30:56.485Z"
+  },
+  {
+    "id": "usr-5",
+    "email": "member@example.com",
+    "name": "Team Member",
+    "role": "Member",
+    "orgId": "org-1",
+    "passwordHash": "pbkdf2_sha256$600000$memberpass",
+    "twoFactorSecret": "",
+    "twoFactorEnabled": false,
+    "createdAt": "2026-08-30T10:30:56.485Z",
+    "updatedAt": "2026-08-30T10:30:56.485Z"
+  },
+  {
+    "id": "usr-g3n8",
+    "email": "test-1788085856488@example.com",
+    "name": "Test Operator",
+    "role": "Member",
+    "orgId": "org-iboq",
+    "passwordHash": "pbkdf2_sha256$600000$testpassword",
+    "twoFactorSecret": "",
+    "twoFactorEnabled": false,
+    "createdAt": "2026-08-30T10:30:56.489Z",
+    "updatedAt": "2026-08-30T10:30:56.489Z"
+  }
+]

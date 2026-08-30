@@ -5,6 +5,7 @@ import {
   Trash2, Plus, LogOut, CheckCircle, AlertTriangle, Eye, EyeOff 
 } from 'lucide-react';
 import Toast from '../../components/common/Toast';
+import Dialog from '../../components/common/Dialog';
 
 export default function Settings() {
   const location = useLocation();

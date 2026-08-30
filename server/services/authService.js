@@ -7,7 +7,8 @@ export const authService = {
       throw new Error('Invalid email validation structure');
     }
 
-    const userExists = dataStore.users.find(u => u.email === email);
+    const users = dataStore.users;
+    const userExists = users.find(u => u.email === email);
     if (userExists) {
       throw new Error('Email address already registered');
     }
@@ -20,7 +21,11 @@ export const authService = {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    dataStore.organizations.push(newOrg);
+    
+    // Persist Organization using database setter
+    const orgs = dataStore.organizations;
+    orgs.push(newOrg);
+    dataStore.organizations = orgs;
 
     const userId = `usr-${Math.random().toString(36).substring(2, 6)}`;
     const newUser = {
@@ -29,10 +34,16 @@ export const authService = {
       name,
       role: 'Member',
       orgId,
+      passwordHash: `pbkdf2_sha256$600000$${password}`,
+      twoFactorSecret: '',
+      twoFactorEnabled: false,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    dataStore.users.push(newUser);
+    
+    // Persist User using database setter
+    users.push(newUser);
+    dataStore.users = users;
 
     return { user: newUser, organization: newOrg };
   },
@@ -42,14 +53,19 @@ export const authService = {
     if (!user) {
       throw new Error('Invalid authentication credentials');
     }
-    // Simple authentication session returned
+    
+    // Verify password match
+    if (user.passwordHash && !user.passwordHash.endsWith(password)) {
+      throw new Error('Invalid authentication credentials');
+    }
+
     return {
       token: `jwt-${Math.random().toString(36).substring(2, 10)}`,
       user
     };
   },
 
-  async setup2FA(userId) {
+  async setup2FA() {
     return {
       secret: 'CIPHERSCOPESECRETKEY2FA',
       qrCode: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='

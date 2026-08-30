@@ -15,7 +15,9 @@ export const modelService = {
   async registerModel(modelData, orgId, userId) {
     const model = await modelRepository.create(modelData, orgId);
 
-    dataStore.auditLogs.push({
+    // Correctly fetch, push, and assign back using dataStore setter
+    const logs = dataStore.auditLogs;
+    logs.push({
       id: `log-${Math.random().toString(36).substring(2, 6)}`,
       timestamp: new Date().toISOString(),
       userId,
@@ -25,10 +27,12 @@ export const modelService = {
       result: 'Success',
       orgId
     });
+    dataStore.auditLogs = logs;
 
     return model;
   }
 };
+
 export const jobService = {
   async listJobs() {
     return dataStore.jobs;
@@ -43,7 +47,12 @@ export const jobService = {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    dataStore.jobs.push(newJob);
+    
+    // Correctly fetch, push, and assign back using dataStore setter
+    const currentJobs = dataStore.jobs;
+    currentJobs.push(newJob);
+    dataStore.jobs = currentJobs;
+
     return newJob;
   }
 };

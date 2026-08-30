@@ -5,9 +5,9 @@ export const projectController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const list = await projectService.listProjects(orgId);
-      res.json(list);
+      res.success(list);
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.error('INTERNAL_ERROR', err.message, 500);
     }
   },
 
@@ -15,9 +15,9 @@ export const projectController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const project = await projectService.getProjectDetails(req.params.id, orgId);
-      res.json(project);
+      res.success(project);
     } catch (err) {
-      res.status(404).json({ error: err.message });
+      res.error('NOT_FOUND', err.message, 404);
     }
   },
 
@@ -25,10 +25,16 @@ export const projectController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const userId = req.headers['x-user-id'] || 'usr-2';
+      
+      const { name } = req.body;
+      if (!name) {
+        return res.error('BAD_REQUEST', 'Project name is required.', 400);
+      }
+
       const project = await projectService.createProject(req.body, orgId, userId);
-      res.status(201).json(project);
+      res.success(project);
     } catch (err) {
-      res.status(400).json({ error: err.message });
+      res.error('BAD_REQUEST', err.message, 400);
     }
   },
 
@@ -37,9 +43,9 @@ export const projectController = {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const userId = req.headers['x-user-id'] || 'usr-2';
       const project = await projectService.archiveProject(req.params.id, orgId, userId);
-      res.json({ success: true, project });
+      res.success(project);
     } catch (err) {
-      res.status(404).json({ error: err.message });
+      res.error('NOT_FOUND', err.message, 404);
     }
   }
 };

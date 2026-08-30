@@ -6,9 +6,9 @@ export const aiController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const models = await modelService.listModels(orgId);
-      res.json(models);
+      res.success(models);
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.error('INTERNAL_ERROR', err.message, 500);
     }
   },
 
@@ -16,10 +16,13 @@ export const aiController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const { captureId } = req.body;
+      if (!captureId) {
+        return res.error('BAD_REQUEST', 'captureId parameter is required.', 400);
+      }
       const result = await aiService.classifyTraffic(captureId, orgId);
-      res.json(result);
+      res.success(result);
     } catch (err) {
-      res.status(400).json({ error: err.message });
+      res.error('BAD_REQUEST', err.message, 400);
     }
   }
 };

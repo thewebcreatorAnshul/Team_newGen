@@ -4,20 +4,26 @@ export const authController = {
   async register(req, res) {
     try {
       const { name, email, organization, password } = req.body;
+      if (!name || !email || !organization || !password) {
+        return res.error('BAD_REQUEST', 'Missing registration fields.', 400);
+      }
       const result = await authService.register(name, email, organization, password);
-      res.status(201).json(result);
+      res.success(result);
     } catch (err) {
-      res.status(400).json({ error: err.message });
+      res.error('REGISTRATION_FAILED', err.message, 400);
     }
   },
 
   async login(req, res) {
     try {
       const { email, password } = req.body;
+      if (!email || !password) {
+        return res.error('BAD_REQUEST', 'Email and password are required.', 400);
+      }
       const result = await authService.login(email, password);
-      res.json(result);
+      res.success(result);
     } catch (err) {
-      res.status(401).json({ error: err.message });
+      res.error('UNAUTHORIZED', err.message, 401);
     }
   },
 
@@ -25,9 +31,9 @@ export const authController = {
     try {
       const userId = req.headers['x-user-id'] || 'usr-2';
       const result = await authService.setup2FA(userId);
-      res.json(result);
+      res.success(result);
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.error('INTERNAL_SERVER_ERROR', err.message, 500);
     }
   }
 };

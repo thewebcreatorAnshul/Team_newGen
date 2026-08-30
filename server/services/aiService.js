@@ -40,11 +40,10 @@ export const aiService = {
       createdAt: new Date().toISOString()
     };
 
-    // Save evaluation record to dataStore logs
-    if (!dataStore.aiAnalyses) {
-      dataStore.aiAnalyses = [];
-    }
-    dataStore.aiAnalyses.push(analysisRecord);
+    // Save evaluation record to dataStore logs using setter
+    const currentAnalyses = dataStore.aiAnalyses;
+    currentAnalyses.push(analysisRecord);
+    dataStore.aiAnalyses = currentAnalyses;
 
     return analysisRecord;
   }

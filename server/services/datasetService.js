@@ -15,7 +15,9 @@ export const datasetService = {
   async registerDataset(datasetData, orgId, userId) {
     const dataset = await datasetRepository.create(datasetData, orgId);
     
-    dataStore.auditLogs.push({
+    // Correctly fetch, push, and assign back using dataStore setter
+    const logs = dataStore.auditLogs;
+    logs.push({
       id: `log-${Math.random().toString(36).substring(2, 6)}`,
       timestamp: new Date().toISOString(),
       userId,
@@ -25,6 +27,7 @@ export const datasetService = {
       result: 'Success',
       orgId
     });
+    dataStore.auditLogs = logs;
 
     return dataset;
   }

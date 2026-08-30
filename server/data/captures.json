@@ -1,0 +1,16 @@
+[
+  {
+    "id": "cap-1",
+    "projectId": "proj-1",
+    "orgId": "org-1",
+    "testbedId": "tb-1",
+    "filename": "gateway_ingress_voip.pcap",
+    "packets": 48291,
+    "size": "14.2 MB",
+    "duration": 120,
+    "status": "Completed",
+    "createdBy": "usr-2",
+    "createdAt": "2026-08-30T10:30:56.486Z",
+    "updatedAt": "2026-08-30T10:30:56.486Z"
+  }
+]

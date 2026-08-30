@@ -1,6 +1,5 @@
 import { datasetService } from '../services/datasetService.js';
 import { modelService } from '../services/modelService.js';
-import { jobService } from '../services/modelService.js'; // imported from modelService file where jobService was bundled
 import { dataStore } from '../db/database.js';
 
 export const datasetController = {
@@ -8,9 +7,9 @@ export const datasetController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const list = await datasetService.listDatasets(orgId);
-      res.json(list);
+      res.success(list);
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.error('INTERNAL_ERROR', err.message, 500);
     }
   },
 
@@ -18,10 +17,14 @@ export const datasetController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const userId = req.headers['x-user-id'] || 'usr-2';
+      const { name } = req.body;
+      if (!name) {
+        return res.error('BAD_REQUEST', 'Dataset name is required.', 400);
+      }
       const dataset = await datasetService.registerDataset(req.body, orgId, userId);
-      res.status(201).json(dataset);
+      res.success(dataset);
     } catch (err) {
-      res.status(400).json({ error: err.message });
+      res.error('BAD_REQUEST', err.message, 400);
     }
   }
 };
@@ -31,9 +34,9 @@ export const modelController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const list = await modelService.listModels(orgId);
-      res.json(list);
+      res.success(list);
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      res.error('INTERNAL_ERROR', err.message, 500);
     }
   },
 
@@ -41,17 +44,21 @@ export const modelController = {
     try {
       const orgId = req.headers['x-org-id'] || 'org-1';
       const userId = req.headers['x-user-id'] || 'usr-2';
+      const { name } = req.body;
+      if (!name) {
+        return res.error('BAD_REQUEST', 'Model name is required.', 400);
+      }
       const model = await modelService.registerModel(req.body, orgId, userId);
-      res.status(201).json(model);
+      res.success(model);
     } catch (err) {
-      res.status(400).json({ error: err.message });
+      res.error('BAD_REQUEST', err.message, 400);
     }
   }
 };
 
 export const systemController = {
   async getHealth(req, res) {
-    res.json({
+    res.success({
       status: 'Healthy',
       services: {
         api: 'Healthy',
@@ -65,10 +72,10 @@ export const systemController = {
   },
 
   async getLogs(req, res) {
-    res.json(dataStore.auditLogs);
+    res.success(dataStore.auditLogs);
   },
 
   async getJobs(req, res) {
-    res.json(dataStore.jobs);
+    res.success(dataStore.jobs);
   }
 };

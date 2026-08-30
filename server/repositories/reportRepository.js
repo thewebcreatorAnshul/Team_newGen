@@ -14,6 +14,7 @@ export const reportRepository = {
   },
 
   async create(reportData, orgId, userId) {
+    const reports = dataStore.reports;
     const newRep = {
       id: `rep-${Math.random().toString(36).substring(2, 6)}`,
       projectId: reportData.projectId,
@@ -31,14 +32,18 @@ export const reportRepository = {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    dataStore.reports.push(newRep);
+    reports.push(newRep);
+    dataStore.reports = reports; // Persist using database setter
     return newRep;
   },
 
   async delete(id, orgId) {
-    const index = dataStore.reports.findIndex(r => r.id === id && r.orgId === orgId);
+    const reports = dataStore.reports;
+    const index = reports.findIndex(r => r.id === id && r.orgId === orgId);
     if (index === -1) return false;
-    dataStore.reports.splice(index, 1);
+    
+    reports.splice(index, 1);
+    dataStore.reports = reports; // Persist using database setter
     return true;
   }
 };

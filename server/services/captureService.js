@@ -34,7 +34,9 @@ export const captureService = {
       status: 'Completed'
     }, orgId, userId);
 
-    dataStore.auditLogs.push({
+    // Correctly fetch, push, and assign back using dataStore setter
+    const logs = dataStore.auditLogs;
+    logs.push({
       id: `log-${Math.random().toString(36).substring(2, 6)}`,
       timestamp: new Date().toISOString(),
       userId,
@@ -44,6 +46,7 @@ export const captureService = {
       result: 'Success',
       orgId
     });
+    dataStore.auditLogs = logs;
 
     return newCap;
   }

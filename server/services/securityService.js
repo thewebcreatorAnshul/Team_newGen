@@ -8,7 +8,7 @@ export const securityService = {
       throw new Error(`Testbed not found: ${testbedId}`);
     }
 
-    const { mode, encryption, authentication, ikeVersion, dhGroup, pfs, replayProtection } = testbed.config;
+    const { encryption, ikeVersion, dhGroup, pfs, replayProtection } = testbed.config;
     let score = 100;
     const findings = [];
     const recommendations = [];
@@ -26,7 +26,7 @@ export const securityService = {
         recommendation: 'Upgrade configuration to AES-GCM (256-bit) immediately.'
       });
       recommendations.push('Replace DES/3DES with AES-256-GCM.');
-    } else if (encryption === 'AES-128-CBC' || encryption === 'AES-256-CBC') {
+    } else if (encryption === 'AES-128-CBC' || encryption === 'AES-256-CBC' || encryption === 'AES-CBC') {
       score -= 5;
       findings.push({
         projectId: testbed.projectId,

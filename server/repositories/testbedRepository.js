@@ -14,6 +14,7 @@ export const testbedRepository = {
   },
 
   async create(testbedData, orgId) {
+    const testbeds = dataStore.testbeds;
     const newTb = {
       id: `tb-${Math.random().toString(36).substring(2, 6)}`,
       projectId: testbedData.projectId,
@@ -27,12 +28,14 @@ export const testbedRepository = {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    dataStore.testbeds.push(newTb);
+    testbeds.push(newTb);
+    dataStore.testbeds = testbeds; // Persist using database setter
     return newTb;
   },
 
   async update(id, updateData, orgId) {
-    const tb = dataStore.testbeds.find(t => t.id === id && t.orgId === orgId);
+    const testbeds = dataStore.testbeds;
+    const tb = testbeds.find(t => t.id === id && t.orgId === orgId);
     if (!tb) return null;
     
     if (updateData.name !== undefined) tb.name = updateData.name;
@@ -40,13 +43,18 @@ export const testbedRepository = {
     if (updateData.isActive !== undefined) tb.isActive = updateData.isActive;
     if (updateData.config !== undefined) tb.config = { ...tb.config, ...updateData.config };
     tb.updatedAt = new Date().toISOString();
+    
+    dataStore.testbeds = testbeds; // Persist using database setter
     return tb;
   },
 
   async delete(id, orgId) {
-    const index = dataStore.testbeds.findIndex(t => t.id === id && t.orgId === orgId);
+    const testbeds = dataStore.testbeds;
+    const index = testbeds.findIndex(t => t.id === id && t.orgId === orgId);
     if (index === -1) return false;
-    dataStore.testbeds.splice(index, 1);
+    
+    testbeds.splice(index, 1);
+    dataStore.testbeds = testbeds; // Persist using database setter
     return true;
   }
 };

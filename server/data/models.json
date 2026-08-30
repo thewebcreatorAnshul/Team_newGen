@@ -1,0 +1,15 @@
+[
+  {
+    "id": "mod-1",
+    "name": "Traffic Sequence CNN classifier",
+    "version": "v2.1",
+    "accuracy": 97.8,
+    "precision": 97.4,
+    "recall": 98.1,
+    "f1": 97.7,
+    "status": "Deployed",
+    "orgId": "org-1",
+    "createdAt": "2026-08-30T10:30:56.487Z",
+    "updatedAt": "2026-08-30T10:30:56.487Z"
+  }
+]

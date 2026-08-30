@@ -1,0 +1,50 @@
+[
+  {
+    "id": "rep-1",
+    "projectId": "proj-1",
+    "orgId": "org-1",
+    "title": "Gateway Cryptographic Audit Report",
+    "type": "Technical",
+    "riskScore": 87,
+    "riskLevel": "Medium",
+    "status": "Completed",
+    "version": 1,
+    "createdBy": "usr-2",
+    "createdAt": "2026-08-30T10:30:56.487Z",
+    "updatedAt": "2026-08-30T10:30:56.487Z"
+  },
+  {
+    "id": "rep-fxc8",
+    "projectId": "proj-1",
+    "orgId": "org-1",
+    "title": "Production Gateway Security Audit Compliance Audit (v2)",
+    "type": "Combined",
+    "project": "Production Gateway Security Audit",
+    "testbed": "Corporate Main Gateway",
+    "capture": "cap-1",
+    "riskScore": 100,
+    "riskLevel": "LOW",
+    "status": "Completed",
+    "version": 2,
+    "createdBy": "usr-2",
+    "createdAt": "2026-08-30T10:30:56.493Z",
+    "updatedAt": "2026-08-30T10:30:56.493Z"
+  },
+  {
+    "id": "rep-aseu",
+    "projectId": "proj-1",
+    "orgId": "org-1",
+    "title": "Production Gateway Security Audit Compliance Audit (v3)",
+    "type": "Combined",
+    "project": "Production Gateway Security Audit",
+    "testbed": "Staging Gateway",
+    "capture": "cap-1",
+    "riskScore": 25,
+    "riskLevel": "HIGH",
+    "status": "Completed",
+    "version": 3,
+    "createdBy": "usr-2",
+    "createdAt": "2026-08-30T10:30:56.496Z",
+    "updatedAt": "2026-08-30T10:30:56.496Z"
+  }
+]

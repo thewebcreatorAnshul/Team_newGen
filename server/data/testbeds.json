@@ -1,0 +1,48 @@
+[
+  {
+    "id": "tb-1",
+    "projectId": "proj-1",
+    "orgId": "org-1",
+    "name": "Corporate Main Gateway",
+    "desc": "Primary simulation hub auditing main traffic ingress routes.",
+    "environment": "Staging Lab",
+    "ipVersion": "IPv4",
+    "isActive": true,
+    "config": {
+      "mode": "Tunnel",
+      "protocol": "ESP",
+      "encryption": "AES-256-GCM",
+      "authentication": "AEAD",
+      "ikeVersion": "IKEv2",
+      "dhGroup": 19,
+      "pfs": true,
+      "lifetime": 28800,
+      "replayProtection": true
+    },
+    "createdAt": "2026-08-30T10:30:56.486Z",
+    "updatedAt": "2026-08-30T10:30:56.490Z"
+  },
+  {
+    "id": "tb-2",
+    "projectId": "proj-1",
+    "orgId": "org-1",
+    "name": "Staging Gateway",
+    "desc": "Staging node configurations test interfaces.",
+    "environment": "Staging Lab",
+    "ipVersion": "IPv4",
+    "isActive": false,
+    "config": {
+      "mode": "Tunnel",
+      "protocol": "ESP",
+      "encryption": "AES-CBC",
+      "authentication": "HMAC-SHA256",
+      "ikeVersion": "IKEv1",
+      "dhGroup": 2,
+      "pfs": false,
+      "lifetime": 28800,
+      "replayProtection": false
+    },
+    "createdAt": "2026-08-30T10:30:56.486Z",
+    "updatedAt": "2026-08-30T10:30:56.490Z"
+  }
+]
