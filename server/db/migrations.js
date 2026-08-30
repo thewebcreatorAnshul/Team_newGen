@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const DATA_DIR = path.resolve('server/data');
+const READONLY_DATA_DIR = path.resolve('server/data');
+const DATA_DIR = process.env.VERCEL ? '/tmp' : READONLY_DATA_DIR;
 
 // Table schema specifications
 const SCHEMAS = {
@@ -158,6 +159,21 @@ export const runMigrations = () => {
   
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+
+  // Copy read-only JSON files to /tmp if running on Vercel
+  if (process.env.VERCEL) {
+    for (const tableName of Object.keys(SCHEMAS)) {
+      const srcPath = path.join(READONLY_DATA_DIR, `${tableName}.json`);
+      const destPath = path.join(DATA_DIR, `${tableName}.json`);
+      if (fs.existsSync(srcPath) && !fs.existsSync(destPath)) {
+        try {
+          fs.writeFileSync(destPath, fs.readFileSync(srcPath));
+        } catch (e) {
+          console.error(`Failed to copy seed file ${tableName}.json to /tmp:`, e);
+        }
+      }
+    }
   }
 
   // Create table files if missing

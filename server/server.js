@@ -36,7 +36,10 @@ app.use((err, req, res, next) => {
   res.error('INTERNAL_SERVER_ERROR', err.message || 'An unexpected error occurred.', 500);
 });
 
-// Start listening
-app.listen(port, () => {
-  console.log(`[CipherScope Server] Running at http://localhost:${port}`);
-});
+export default app;
+
+if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`[CipherScope Server] Running at http://localhost:${port}`);
+  });
+}
